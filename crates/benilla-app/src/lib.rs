@@ -544,6 +544,7 @@ fn launch(build: BuildId, extend: Option<Extension<'_>>) -> AppExit {
 
     #[cfg(target_os = "horizon")]
     app.add_plugins(switch_marks::mark("game plugins"));
+    #[cfg(target_os = "horizon")]
     app.add_plugins(switch::SwitchPlugin);
 
     // Returns the app's exit status: a failed capture sets `AppExit::error()`
