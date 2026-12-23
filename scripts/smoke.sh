@@ -5,7 +5,8 @@
 # Logs in as the checkout's `.probe-identity`, else the shell's WOW_USER/WOW_PASS/WOW_CHAR
 # (scripts/probe-identity.sh). WOW_HOST is the server (default localhost), WOW_DATA the install
 # watched for writes (default the tree's WoW link), WOW_BG passes through to the client, and
-# WOW_SMOKE_KEEP=1 keeps the logs.
+# WOW_SMOKE_KEEP=1 keeps the logs. Fails before the build if 64-bit or 32-bit Vulkan apps log
+# loader errors (scripts/vulkan-check.sh).
 #
 #   scripts/smoke.sh
 set -uo pipefail
@@ -17,6 +18,14 @@ if [ -z "$root" ] || [ ! -f "$root/scripts/smoke.sh" ]; then
 fi
 cd "$root" || exit 1
 echo "smoke: $root"
+
+# A broken Vulkan implicit layer (a ReShade update, say) stops the client from creating its
+# renderer before the gate can run; fail here, ahead of the build and the timed run. The check
+# skips where vulkaninfo is absent.
+if ! "$root/scripts/vulkan-check.sh" smoke; then
+    echo "SMOKE FAILED: Vulkan apps log loader errors — fix the broken layer first"
+    exit 1
+fi
 
 # Resolve the account first, then unset every inherited WOW_* the case below does not keep, so
 # each leg runs on the switches it names; WOW_BG is kept because it only changes window stacking.
