@@ -101,11 +101,7 @@ pub(crate) struct LanguagesRes(pub(crate) benilla_formats::Languages);
 
 fn load_languages(mut commands: Commands, assets: Option<Res<benilla_assets::WorldAssets>>) {
     let Some(assets) = assets else { return };
-    let loaded = {
-        use benilla_assets::LockRecover;
-        let mut chain = assets.chain.lock_recover();
-        benilla_formats::load_languages(&mut chain)
-    };
+    let loaded = benilla_formats::load_languages(assets.chain.as_ref());
     match loaded {
         Ok(langs) => {
             info!("ui_unit: {} Languages.dbc rows", langs.len());
@@ -153,11 +149,7 @@ fn load_default_languages(
     assets: Option<Res<benilla_assets::WorldAssets>>,
 ) {
     let Some(assets) = assets else { return };
-    let loaded = {
-        use benilla_assets::LockRecover;
-        let mut chain = assets.chain.lock_recover();
-        benilla_formats::load_default_languages(&mut chain)
-    };
+    let loaded = benilla_formats::load_default_languages(assets.chain.as_ref());
     match loaded {
         Ok(langs) => {
             info!("ui_unit: {} race → default-language rows", langs.len());
@@ -213,11 +205,7 @@ fn load_exhaustion_rows(
         if !seeded.claim(script) {
             return;
         }
-        let loaded = {
-            use benilla_assets::LockRecover;
-            let mut chain = assets.chain.lock_recover();
-            benilla_formats::load_exhaustion(&mut chain)
-        };
+        let loaded = benilla_formats::load_exhaustion(assets.chain.as_ref());
         match loaded {
             Ok(rows) => {
                 info!("ui_unit: {} Exhaustion.dbc rest states", rows.len());
@@ -2921,7 +2909,7 @@ mod tests {
     #[test]
     fn the_pvp_and_rest_keys_resolve_in_the_real_global_strings() {
         let data = benilla_formats::wow_data_or_skip!();
-        let mut chain = benilla_formats::open_chain(&data).expect("open chain");
+        let chain = benilla_formats::open_chain(&data).expect("open chain");
         let src = chain
             .read_file("Interface\\FrameXML\\GlobalStrings.lua")
             .expect("GlobalStrings.lua in the chain");

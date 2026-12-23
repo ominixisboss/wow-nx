@@ -429,7 +429,7 @@ pub(crate) fn creature_display_info_extra_schema() -> Schema {
 }
 
 /// Load the creature DBCs from the patch chain into a [`CreatureCatalog`].
-pub fn load_creature_catalog(chain: &mut Chain) -> Result<CreatureCatalog> {
+pub fn load_creature_catalog(chain: &Chain) -> Result<CreatureCatalog> {
     let mut model_sounds = HashMap::new();
     let models = {
         let bytes = chain
@@ -512,7 +512,7 @@ pub fn load_creature_catalog(chain: &mut Chain) -> Result<CreatureCatalog> {
 }
 
 /// The `CreatureSoundData.dbc` row ids, which the display records point into (`0xc0de54`).
-fn load_creature_sound_rows(chain: &mut Chain) -> Result<HashSet<u32>> {
+fn load_creature_sound_rows(chain: &Chain) -> Result<HashSet<u32>> {
     let bytes = chain
         .read_file(CREATURE_SOUND_DATA)
         .with_context(|| format!("reading {CREATURE_SOUND_DATA}"))?;
@@ -525,7 +525,7 @@ fn load_creature_sound_rows(chain: &mut Chain) -> Result<HashSet<u32>> {
 }
 
 /// Load CreatureDisplayInfoExtra.dbc: `extendedDisplayInfoId` → [`NpcAppearance`].
-fn load_creature_display_info_extra(chain: &mut Chain) -> Result<HashMap<u32, NpcAppearance>> {
+fn load_creature_display_info_extra(chain: &Chain) -> Result<HashMap<u32, NpcAppearance>> {
     let bytes = chain
         .read_file(CREATURE_DISPLAY_INFO_EXTRA)
         .with_context(|| format!("reading {CREATURE_DISPLAY_INFO_EXTRA}"))?;

@@ -230,7 +230,7 @@ fn blend_alpha(dist: f32, start: f32, end: f32) -> f32 {
 
 impl LightCatalog {
     /// Read the lighting DBCs off the patch chain.
-    pub fn load(chain: &mut Chain) -> Result<Self> {
+    pub fn load(chain: &Chain) -> Result<Self> {
         let lights = {
             let bytes = chain
                 .read_file(LIGHT)

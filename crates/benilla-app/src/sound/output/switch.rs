@@ -35,7 +35,11 @@ unsafe extern "C" {
     fn audoutStartAudioOut() -> u32;
     fn audoutStopAudioOut() -> u32;
     fn audoutAppendAudioOutBuffer(buffer: *mut AudioOutBuffer) -> u32;
-    fn audoutWaitPlayFinish(released: *mut *mut AudioOutBuffer, released_count: *mut u32, timeout: u64) -> u32;
+    fn audoutWaitPlayFinish(
+        released: *mut *mut AudioOutBuffer,
+        released_count: *mut u32,
+        timeout: u64,
+    ) -> u32;
 }
 
 pub(super) fn now_ns() -> u64 {
@@ -80,7 +84,12 @@ impl Stream {
         FRAMES as u32
     }
 
-    pub(super) fn open<F>(_device: &Device, _buffer_frames: u32, notices: &Arc<Notices>, mut on_cycle: F) -> Result<Self>
+    pub(super) fn open<F>(
+        _device: &Device,
+        _buffer_frames: u32,
+        notices: &Arc<Notices>,
+        mut on_cycle: F,
+    ) -> Result<Self>
     where
         F: FnMut(Cycle<'_>) + Send + 'static,
     {
@@ -117,9 +126,18 @@ impl Stream {
                 let mut fill = |b: &mut AudioOutBuffer, scratch: &mut [f32]| {
                     scratch.fill(0.0);
                     let ahead = (FRAMES * (BUFFERS - 1)) as u64 * 1_000_000_000 / RATE as u64;
-                    on_cycle(Cycle { buffer: scratch, frames: FRAMES, output_time_ns: now_ns() + ahead });
+                    on_cycle(Cycle {
+                        buffer: scratch,
+                        frames: FRAMES,
+                        output_time_ns: now_ns() + ahead,
+                    });
                     // SAFETY: each buffer holds FRAMES stereo 16-bit frames and is not queued while it is filled.
-                    let out = unsafe { core::slice::from_raw_parts_mut(b.buffer.cast::<i16>(), FRAMES * CHANNELS as usize) };
+                    let out = unsafe {
+                        core::slice::from_raw_parts_mut(
+                            b.buffer.cast::<i16>(),
+                            FRAMES * CHANNELS as usize,
+                        )
+                    };
                     for (o, s) in out.iter_mut().zip(scratch.iter()) {
                         *o = (s.clamp(-1.0, 1.0) * 32767.0) as i16;
                     }
@@ -129,11 +147,16 @@ impl Stream {
                     unsafe { audoutAppendAudioOutBuffer(b) };
                 }
                 let rc = unsafe { audoutStartAudioOut() };
-                let _ = ready_tx.send(if rc == 0 { Ok(()) } else { Err(format!("audoutStartAudioOut: {rc:#x}")) });
+                let _ = ready_tx.send(if rc == 0 {
+                    Ok(())
+                } else {
+                    Err(format!("audoutStartAudioOut: {rc:#x}"))
+                });
                 if rc == 0 {
                     while !stopping.load(Ordering::Acquire) {
                         let (mut released, mut count) = (core::ptr::null_mut(), 0u32);
-                        let rc = unsafe { audoutWaitPlayFinish(&mut released, &mut count, WAIT_NS) };
+                        let rc =
+                            unsafe { audoutWaitPlayFinish(&mut released, &mut count, WAIT_NS) };
                         if rc != 0 || released.is_null() {
                             continue;
                         }
@@ -153,7 +176,10 @@ impl Stream {
                 }
             })?;
         match ready_rx.recv() {
-            Ok(Ok(())) => Ok(Stream { stop, thread: Some(thread) }),
+            Ok(Ok(())) => Ok(Stream {
+                stop,
+                thread: Some(thread),
+            }),
             Ok(Err(e)) => {
                 let _ = thread.join();
                 bail!(e)

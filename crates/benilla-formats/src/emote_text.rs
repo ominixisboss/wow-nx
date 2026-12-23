@@ -151,7 +151,7 @@ fn emotes_text_data_schema() -> Schema {
 }
 
 /// Read and join both tables off the patch chain.
-pub fn load_emote_text_catalog(chain: &mut Chain) -> Result<EmoteTextCatalog> {
+pub fn load_emote_text_catalog(chain: &Chain) -> Result<EmoteTextCatalog> {
     let bytes = chain
         .read_file(EMOTES_TEXT)
         .with_context(|| format!("reading {EMOTES_TEXT}"))?;

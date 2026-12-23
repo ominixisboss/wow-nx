@@ -146,7 +146,7 @@ impl CharSections {
     /// [`Self::composite_plan`] run by [`CompositePlan::run`]; `Ok(None)` without a base skin row.
     pub fn composite_body(
         &self,
-        chain: &mut Chain,
+        chain: &Chain,
         race: u8,
         sex: u8,
         skin: u8,
@@ -230,7 +230,7 @@ impl CharSections {
     }
 
     /// Load CharSections.dbc from the patch chain.
-    pub fn load(chain: &mut Chain) -> Result<Self> {
+    pub fn load(chain: &Chain) -> Result<Self> {
         let bytes = chain
             .read_file(CHAR_SECTIONS)
             .with_context(|| format!("reading {CHAR_SECTIONS}"))?;

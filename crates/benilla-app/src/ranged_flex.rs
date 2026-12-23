@@ -510,7 +510,7 @@ mod tests {
     #[test]
     fn a_firearms_muzzle_blast_is_authored_only_on_bowrelease() {
         let data = benilla_formats::wow_data_or_skip!();
-        let mut chain = benilla_formats::open_chain(&data).expect("open chain");
+        let chain = benilla_formats::open_chain(&data).expect("open chain");
         let path = "Item\\ObjectComponents\\Weapon\\Firearm_2H_Rifle_A_01.m2";
         let bytes = chain.read_file(path).expect("the rifle model");
 

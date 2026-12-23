@@ -46,7 +46,7 @@ fn item_class_schema() -> Schema {
 }
 
 /// Load ItemClass.dbc from the patch chain.
-pub fn load_item_classes(chain: &mut Chain) -> Result<ItemClassCatalog> {
+pub fn load_item_classes(chain: &Chain) -> Result<ItemClassCatalog> {
     let bytes = chain
         .read_file(ITEM_CLASS)
         .with_context(|| format!("reading {ITEM_CLASS}"))?;

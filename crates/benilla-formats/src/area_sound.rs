@@ -225,9 +225,9 @@ fn ambience_schema() -> Schema {
 }
 
 /// Read the four tables off the patch chain.
-pub fn load_area_sound_catalog(chain: &mut Chain) -> Result<AreaSoundCatalog> {
+pub fn load_area_sound_catalog(chain: &Chain) -> Result<AreaSoundCatalog> {
     let locale = chain.locale();
-    let read = |chain: &mut Chain, file: &str, schema: Schema, what: &str| {
+    let read = |chain: &Chain, file: &str, schema: Schema, what: &str| {
         let bytes = chain
             .read_file(file)
             .with_context(|| format!("reading {file}"))?;

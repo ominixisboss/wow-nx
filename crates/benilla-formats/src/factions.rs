@@ -458,7 +458,7 @@ fn chr_races_schema() -> Schema {
 }
 
 /// Load the three faction tables and the race templates off the patch chain.
-pub fn load_faction_catalog(chain: &mut Chain) -> Result<FactionCatalog> {
+pub fn load_faction_catalog(chain: &Chain) -> Result<FactionCatalog> {
     let bytes = chain
         .read_file(FACTION_TEMPLATE)
         .with_context(|| format!("reading {FACTION_TEMPLATE}"))?;

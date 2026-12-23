@@ -17,7 +17,7 @@ use benilla_ui::script::{CursorPayload, SoundRequest, UiScript};
 
 use crate::entities::ItemDisplays;
 use crate::items::Items;
-use benilla_assets::{AssetSet, LockRecover, WorldAssets};
+use benilla_assets::{AssetSet, WorldAssets};
 
 use super::kit::{self, KitRef, SoundKits};
 use super::{SoundConfig, SoundOutput};
@@ -88,10 +88,7 @@ struct ItemSounds(ItemGroupSoundsCatalog);
 
 fn load_item_sounds(mut commands: Commands, assets: Option<Res<WorldAssets>>) {
     let Some(assets) = assets else { return };
-    let loaded = {
-        let mut chain = assets.chain.lock_recover();
-        benilla_formats::load_item_group_sounds(&mut chain)
-    };
+    let loaded = benilla_formats::load_item_group_sounds(assets.chain.as_ref());
     match loaded {
         Ok(catalog) => {
             info!("sound: {} item sound groups", catalog.len());

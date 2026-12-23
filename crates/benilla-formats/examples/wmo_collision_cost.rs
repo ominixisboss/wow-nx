@@ -56,7 +56,7 @@ fn main() -> anyhow::Result<()> {
         anyhow::bail!("usage: wmo_collision_cost <wmo-path-or-substring>...");
     }
     let data = benilla_formats::wow_data().expect("no WoW install found (set $WOW_DATA)");
-    let mut chain = benilla_formats::open_chain(&data)?;
+    let chain = benilla_formats::open_chain(&data)?;
     let names: Vec<String> = chain.list()?.into_iter().map(|e| e.name).collect();
 
     for pat in &pats {

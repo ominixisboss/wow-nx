@@ -214,7 +214,7 @@ fn schema() -> Schema {
 }
 
 /// Load `ChrClasses.dbc`'s read columns from the patch chain.
-pub fn load_chr_classes(chain: &mut Chain) -> Result<ChrClasses> {
+pub fn load_chr_classes(chain: &Chain) -> Result<ChrClasses> {
     let bytes = chain
         .read_file(CHR_CLASSES)
         .with_context(|| format!("reading {CHR_CLASSES}"))?;

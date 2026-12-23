@@ -14,7 +14,7 @@ use crate::dbc::{parse, u32_at};
 const CHR_RACES: &str = "DBFilesClient\\ChrRaces.dbc";
 
 /// Each `ChrRaces.dbc` row's creature type by race id; a race without a row is absent.
-pub fn load_race_creature_types(chain: &mut Chain) -> Result<HashMap<u8, u32>> {
+pub fn load_race_creature_types(chain: &Chain) -> Result<HashMap<u8, u32>> {
     let bytes = chain
         .read_file(CHR_RACES)
         .with_context(|| format!("reading {CHR_RACES}"))?;

@@ -202,7 +202,7 @@ fn food_schema() -> Schema {
 }
 
 /// Load `CreatureFamily.dbc` from the patch chain.
-pub fn load_creature_families(chain: &mut Chain) -> Result<CreatureFamilies> {
+pub fn load_creature_families(chain: &Chain) -> Result<CreatureFamilies> {
     let bytes = chain
         .read_file(CREATURE_FAMILY)
         .with_context(|| format!("reading {CREATURE_FAMILY}"))?;
@@ -234,7 +234,7 @@ pub fn load_creature_families(chain: &mut Chain) -> Result<CreatureFamilies> {
 }
 
 /// Load `ItemPetFood.dbc` from the patch chain.
-pub fn load_pet_food_names(chain: &mut Chain) -> Result<PetFoodNames> {
+pub fn load_pet_food_names(chain: &Chain) -> Result<PetFoodNames> {
     let bytes = chain
         .read_file(ITEM_PET_FOOD)
         .with_context(|| format!("reading {ITEM_PET_FOOD}"))?;

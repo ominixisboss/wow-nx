@@ -33,7 +33,7 @@
 
 use std::time::Duration;
 
-use benilla_assets::{AssetSet, LockRecover, WorldAssets};
+use benilla_assets::{AssetSet, WorldAssets};
 use benilla_formats::{CinematicCatalog, CinematicPath};
 use benilla_world::schedule::WorldStage;
 use benilla_world::view::WorldCamera;
@@ -340,8 +340,8 @@ fn drive_letterbox(
 
 fn load_catalog(mut commands: Commands, assets: Option<Res<WorldAssets>>) {
     let Some(assets) = assets else { return };
-    let mut chain = assets.chain.lock_recover();
-    match benilla_formats::load_cinematics(&mut chain) {
+    let chain = assets.chain.as_ref();
+    match benilla_formats::load_cinematics(chain) {
         Ok(cat) => {
             info!(
                 "cinematic: {} sequences, {} cameras",
@@ -437,10 +437,10 @@ fn start_pending(
     cine.pending = None;
 
     let rows: Vec<_> = catalog.0.shots(id).into_iter().cloned().collect();
-    let mut chain = assets.chain.lock_recover();
+    let chain = assets.chain.as_ref();
     let mut shots = Vec::with_capacity(rows.len());
     for row in &rows {
-        match CinematicPath::load(&mut chain, row) {
+        match CinematicPath::load(chain, row) {
             Ok(p) => shots.push(p),
             // One unreadable shot does not sink the cinematic: play what parses.
             Err(e) => warn!("cinematic: camera {} failed to load: {e:#}", row.id),

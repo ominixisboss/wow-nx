@@ -37,7 +37,7 @@ impl QuestTagNames {
 }
 
 /// Load the tag names through the patch chain.
-pub fn load_quest_tag_names(chain: &mut Chain) -> Result<QuestTagNames> {
+pub fn load_quest_tag_names(chain: &Chain) -> Result<QuestTagNames> {
     Ok(QuestTagNames(load_id_name_table(
         chain,
         "DBFilesClient\\QuestInfo.dbc",

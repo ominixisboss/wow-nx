@@ -3,7 +3,7 @@
 //! composite is pending (`0x607da0` → `0x477860`, `0x481749` → `0x710c50`).
 
 use std::collections::HashMap;
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use benilla_formats::{load_item_display_catalog, open_chain, CharSections, NpcAppearance};
@@ -93,7 +93,7 @@ fn app() -> Option<App> {
             player_mat: Handle::default(),
             npc_mat: Handle::default(),
         })
-        .insert_resource(SkinSections::new(tables, Arc::new(Mutex::new(chain))))
+        .insert_resource(SkinSections::new(tables, Arc::new(chain)))
         .insert_resource(ItemDisplays::icons_for_tests(items))
         .add_systems(
             Update,
@@ -379,7 +379,7 @@ fn crowd_main_thread_cost() {
     let mut chain = open_chain(&data).expect("open chain");
     let tables = CharSections::load(&mut chain).expect("CharSections");
     let items = load_item_display_catalog(&mut chain).expect("ItemDisplayInfo");
-    let sections = SkinSections::new(tables, Arc::new(Mutex::new(chain)));
+    let sections = SkinSections::new(tables, Arc::new(chain));
     let races = [1u8, 2, 3, 4, 5, 6, 7, 8];
     let keys: Vec<SkinKey> = (0..40)
         .map(|i| {

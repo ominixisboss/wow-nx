@@ -33,7 +33,7 @@ use crate::creature_anim::{
 use crate::entities::Creatures;
 use crate::net::{Embodied, NetEntity, ObjectStore};
 use crate::sound::footsteps::Footsteps;
-use benilla_assets::{AssetSet, LockRecover, WorldAssets};
+use benilla_assets::{AssetSet, WorldAssets};
 use benilla_world::decal::{DecalFrame, WorldDecal};
 use benilla_world::particles::buffer::{begin_effect_frame, EffectVertex};
 use benilla_world::schedule::WorldStage;
@@ -93,10 +93,7 @@ fn load_ink(
     let lane = commands.spawn(Name::new("footprint-lane")).id();
     commands.insert_resource(FootprintLane(lane));
     let Some(assets) = assets else { return };
-    let table = {
-        let mut chain = assets.chain.lock_recover();
-        benilla_formats::load_footprint_textures(&mut chain)
-    };
+    let table = { benilla_formats::load_footprint_textures(assets.chain.as_ref()) };
     match table {
         Ok(table) => {
             let ink = table

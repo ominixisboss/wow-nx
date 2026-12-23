@@ -28,7 +28,7 @@ use bevy::prelude::*;
 
 use crate::go_templates::GameObjectTemplates;
 use crate::net::{Guid, ObjectStore};
-use benilla_assets::{LockRecover, WorldAssets};
+use benilla_assets::WorldAssets;
 use benilla_world::doodad_anim::CarrierAnimation;
 use benilla_world::ride_frame::RideFrame;
 use benilla_world::vis_chain::VisChainOnly;
@@ -294,8 +294,8 @@ fn setup_taxi_nodes(mut timetables: ResMut<Timetables>, world_assets: Option<Res
     let Some(world_assets) = world_assets else {
         return;
     };
-    let mut chain = world_assets.chain.lock_recover();
-    match load_taxi_path_nodes(&mut chain) {
+    let chain = world_assets.chain.as_ref();
+    match load_taxi_path_nodes(chain) {
         Ok(nodes) => {
             info!("taxi path nodes: {} paths", nodes.len());
             timetables.nodes = Some(nodes);
@@ -303,7 +303,7 @@ fn setup_taxi_nodes(mut timetables: ResMut<Timetables>, world_assets: Option<Res
         // Without taxi data boats stay at their create pose.
         Err(e) => warn!("taxi path nodes unavailable, transports stay put: {e:#}"),
     }
-    match load_elevator_paths(&mut chain) {
+    match load_elevator_paths(chain) {
         Ok(paths) => {
             info!("transport animations: {} lift paths", paths.len());
             timetables.elevators = Some(paths);

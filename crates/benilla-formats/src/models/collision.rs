@@ -31,7 +31,7 @@ impl CollisionMesh {
 /// An M2 doodad's collision hull, the header's `bounding_vertices` (`C3Vector`) and
 /// `bounding_triangles` (`u16` indices): a coarse solid far smaller than the render mesh, so the
 /// trunk blocks and the canopy does not. A doodad with no hull does not collide.
-pub fn load_m2_collision_hull(chain: &mut Chain, raw_path: &str) -> Result<CollisionMesh> {
+pub fn load_m2_collision_hull(chain: &Chain, raw_path: &str) -> Result<CollisionMesh> {
     let path = model_name(raw_path);
     let bytes = chain
         .read_file(&path)
@@ -85,7 +85,7 @@ const MOPY_NOCAMCOLLIDE: u8 = 0x02;
 /// face collides unless it is `DETAIL` ([`MOPY_DETAIL`]). Wider than the vmangos vmap rule
 /// `COLLISION || (RENDER && !DETAIL)`: faces with flags `0x00` or only `0x40` collide too. Every
 /// group is gathered, with no whole-group skip by MOGP flags.
-pub fn load_wmo_collision_tris(chain: &mut Chain, raw_path: &str) -> Result<CollisionMesh> {
+pub fn load_wmo_collision_tris(chain: &Chain, raw_path: &str) -> Result<CollisionMesh> {
     let root_path = raw_path.to_ascii_lowercase();
     let bytes = chain
         .read_file(&root_path)

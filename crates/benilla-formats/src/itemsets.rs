@@ -72,7 +72,7 @@ fn item_set_schema() -> Schema {
 }
 
 /// Load ItemSet.dbc from the patch chain into an [`ItemSetCatalog`].
-pub fn load_item_sets(chain: &mut Chain) -> Result<ItemSetCatalog> {
+pub fn load_item_sets(chain: &Chain) -> Result<ItemSetCatalog> {
     let bytes = chain
         .read_file(ITEM_SET)
         .with_context(|| format!("reading {ITEM_SET}"))?;

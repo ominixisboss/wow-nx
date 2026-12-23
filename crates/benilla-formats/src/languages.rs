@@ -112,7 +112,7 @@ impl Languages {
 
 /// `Languages.dbc`'s `(id, name)` rows, the name block at field 1 read at `locale`
 /// (`+4 + 4·locale`).
-fn language_rows(chain: &mut Chain) -> Result<Vec<(u32, Option<String>)>> {
+fn language_rows(chain: &Chain) -> Result<Vec<(u32, Option<String>)>> {
     let bytes = chain
         .read_file(LANGUAGES)
         .with_context(|| format!("reading {LANGUAGES}"))?;
@@ -125,12 +125,12 @@ fn language_rows(chain: &mut Chain) -> Result<Vec<(u32, Option<String>)>> {
         .collect())
 }
 
-pub fn load_languages(chain: &mut Chain) -> Result<Languages> {
+pub fn load_languages(chain: &Chain) -> Result<Languages> {
     language_rows(chain).map(Languages)
 }
 
 /// Load and join both tables into the race-to-language-name map.
-pub fn load_default_languages(chain: &mut Chain) -> Result<DefaultLanguages> {
+pub fn load_default_languages(chain: &Chain) -> Result<DefaultLanguages> {
     let by_id: HashMap<u32, Option<String>> = language_rows(chain)?.into_iter().collect();
 
     let race_bytes = chain
@@ -250,7 +250,7 @@ fn language_words_schema() -> Schema {
 }
 
 /// Load the per-language substitution pools, indexed by byte length.
-pub fn load_language_words(chain: &mut Chain) -> Result<LanguageWords> {
+pub fn load_language_words(chain: &Chain) -> Result<LanguageWords> {
     let bytes = chain
         .read_file(LANGUAGE_WORDS)
         .with_context(|| format!("reading {LANGUAGE_WORDS}"))?;

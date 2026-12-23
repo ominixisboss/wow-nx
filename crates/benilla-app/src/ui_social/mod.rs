@@ -968,12 +968,8 @@ pub(crate) fn seed_vm_lfg(
 struct LfgDungeonsRes(Vec<benilla_ui::script::LfgDungeon>);
 
 fn load_lfg_dungeons(mut commands: Commands, assets: Option<Res<benilla_assets::WorldAssets>>) {
-    use benilla_assets::LockRecover;
     let Some(assets) = assets else { return };
-    let loaded = {
-        let mut chain = assets.chain.lock_recover();
-        benilla_formats::load_lfg_dungeons(&mut chain)
-    };
+    let loaded = benilla_formats::load_lfg_dungeons(assets.chain.as_ref());
     match loaded {
         Ok(rows) => commands.insert_resource(LfgDungeonsRes(
             rows.into_iter()
@@ -1195,7 +1191,7 @@ mod tests {
     #[test]
     fn every_key_resolves_and_its_arity_matches_the_string() {
         let data = benilla_formats::wow_data_or_skip!();
-        let mut chain = benilla_formats::open_chain(&data).expect("open chain");
+        let chain = benilla_formats::open_chain(&data).expect("open chain");
         let src = chain
             .read_file("Interface\\FrameXML\\GlobalStrings.lua")
             .expect("GlobalStrings.lua in the chain");

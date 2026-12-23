@@ -996,7 +996,7 @@ fn real_main_hand_autopick_family() {
 #[test]
 fn real_prospecting_effect_is_absent_from_5875() {
     let data = crate::wow_data_or_skip!();
-    let mut chain = crate::open_chain(&data).expect("open chain");
+    let chain = crate::open_chain(&data).expect("open chain");
     let raw = chain.read_file(SPELL).expect("Spell.dbc");
     let set = parse(&raw, spell_schema(), "Spell.dbc").expect("parse Spell.dbc");
 

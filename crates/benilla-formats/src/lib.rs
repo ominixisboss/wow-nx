@@ -522,7 +522,7 @@ pub fn blp_to_rgba(blp_bytes: &[u8]) -> Result<(u32, u32, Vec<u8>)> {
 }
 
 /// Read a texture from the chain by internal path (accepts `/` or `\`) and decode to RGBA8.
-pub fn read_texture_rgba(chain: &mut Chain, path: &str) -> Result<(u32, u32, Vec<u8>)> {
+pub fn read_texture_rgba(chain: &Chain, path: &str) -> Result<(u32, u32, Vec<u8>)> {
     let name = path.replace('/', "\\");
     let bytes = chain
         .read_file(&name)
@@ -578,7 +578,7 @@ impl BlpMipChain {
 }
 
 /// Read a texture from the chain and decode every authored level to `Rgba8Unorm`.
-pub fn read_texture_mip_chain(chain: &mut Chain, path: &str) -> Result<BlpMipChain> {
+pub fn read_texture_mip_chain(chain: &Chain, path: &str) -> Result<BlpMipChain> {
     let name = path.replace('/', "\\");
     let bytes = chain
         .read_file(&name)
@@ -587,7 +587,7 @@ pub fn read_texture_mip_chain(chain: &mut Chain, path: &str) -> Result<BlpMipCha
 }
 
 /// Read a texture from the chain, keeping its DXTC blocks ([`blp_bytes_to_native_chain`]).
-pub fn read_texture_native_chain(chain: &mut Chain, path: &str) -> Result<BlpMipChain> {
+pub fn read_texture_native_chain(chain: &Chain, path: &str) -> Result<BlpMipChain> {
     let name = path.replace('/', "\\");
     let bytes = chain
         .read_file(&name)
@@ -922,7 +922,7 @@ mod tests {
     #[test]
     fn the_rain_streak_texture_is_neutral_on_every_level_the_sampler_reaches() {
         let data = crate::wow_data_or_skip!();
-        let mut chain = open_chain(&data).expect("open chain");
+        let chain = open_chain(&data).expect("open chain");
         let path = "textures\\Weather\\RainDrop01.blp";
         let bytes = chain
             .read_file(path)
@@ -966,7 +966,7 @@ mod tests {
     #[test]
     fn registered_dbc_schemas_dump_the_shipped_tables() {
         let data = crate::wow_data_or_skip!();
-        let mut chain = open_chain(&data).expect("open chain");
+        let chain = open_chain(&data).expect("open chain");
         let out =
             std::env::temp_dir().join(format!("benilla-schema-reg-{}.csv", std::process::id()));
         for table in [

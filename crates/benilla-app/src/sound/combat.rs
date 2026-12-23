@@ -23,7 +23,7 @@ use benilla_formats::{impact_slot, WeaponImpactCatalog};
 
 use crate::creature_anim::{AnimSoundEvent, SwingImpact, SwingMessage, Wielded};
 use crate::net::{Embodied, NetEntity};
-use benilla_assets::{AssetSet, LockRecover, WorldAssets};
+use benilla_assets::{AssetSet, WorldAssets};
 use benilla_protocol::EntityKind;
 use benilla_world::schedule::WorldStage;
 
@@ -84,10 +84,7 @@ pub(crate) struct WeaponSwings(pub(crate) benilla_formats::WeaponSwingCatalog);
 
 fn load_weapon_swings(mut commands: Commands, assets: Option<Res<WorldAssets>>) {
     let Some(assets) = assets else { return };
-    let loaded = {
-        let mut chain = assets.chain.lock_recover();
-        benilla_formats::load_weapon_swing_catalog(&mut chain)
-    };
+    let loaded = benilla_formats::load_weapon_swing_catalog(assets.chain.as_ref());
     match loaded {
         Ok(cat) => commands.insert_resource(WeaponSwings(cat)),
         Err(e) => warn!("sound: weapon swing sounds failed to load: {e:#}"),
@@ -99,10 +96,7 @@ pub(crate) struct WeaponImpacts(pub(crate) WeaponImpactCatalog);
 
 fn load_weapon_impacts(mut commands: Commands, assets: Option<Res<WorldAssets>>) {
     let Some(assets) = assets else { return };
-    let loaded = {
-        let mut chain = assets.chain.lock_recover();
-        benilla_formats::load_weapon_impact_catalog(&mut chain)
-    };
+    let loaded = benilla_formats::load_weapon_impact_catalog(assets.chain.as_ref());
     match loaded {
         Ok(cat) => {
             info!("sound: {} weapon impact rows", cat.len());

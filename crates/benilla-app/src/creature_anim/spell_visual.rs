@@ -17,7 +17,7 @@ use crate::entities::ItemDisplays;
 use crate::items::{ItemObject, Items};
 use crate::net::{FieldChanged, NetEntity, ObjectStore};
 use crate::query_cache::Ask;
-use benilla_assets::{LockRecover, WorldAssets};
+use benilla_assets::WorldAssets;
 
 use super::{
     BaseAnimRecompute, CastEvent, CastEventKind, CastHold, EmoteAnim, SpellGoTargets, StateKitPins,
@@ -305,10 +305,7 @@ pub(crate) struct MissileSpawn {
 /// Load `SpellVisual.dbc` and `SpellVisualKit.dbc` off the patch chain at startup.
 pub(super) fn load_spell_visuals(mut commands: Commands, assets: Option<Res<WorldAssets>>) {
     let Some(assets) = assets else { return };
-    let loaded = {
-        let mut chain = assets.chain.lock_recover();
-        benilla_formats::load_spell_visual_catalog(&mut chain)
-    };
+    let loaded = { benilla_formats::load_spell_visual_catalog(assets.chain.as_ref()) };
     match loaded {
         Ok(cat) => {
             info!(

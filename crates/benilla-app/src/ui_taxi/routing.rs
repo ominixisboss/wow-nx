@@ -14,7 +14,7 @@ use bevy::prelude::*;
 
 use benilla_ui::script::{TaxiNodeType, TaxiUiNode};
 
-use benilla_assets::{LockRecover, WorldAssets};
+use benilla_assets::WorldAssets;
 
 use super::TaxiOpen;
 
@@ -44,9 +44,7 @@ pub(super) fn load_taxi_catalogs(
         return;
     };
     *done = true;
-    let mut chain = assets.chain.lock_recover();
-    let loaded = TaxiCatalogs::load(&mut chain);
-    drop(chain);
+    let loaded = TaxiCatalogs::load(assets.chain.as_ref());
     match loaded {
         Ok(cat) => {
             info!(
@@ -69,7 +67,7 @@ const NO_POINTS: f32 = 99_999_997_952.0;
 
 impl TaxiCatalogs {
     /// The four tables off the patch chain.
-    pub(crate) fn load(chain: &mut benilla_formats::Chain) -> anyhow::Result<Self> {
+    pub(crate) fn load(chain: &benilla_formats::Chain) -> anyhow::Result<Self> {
         Ok(Self::from_parts(
             load_taxi_nodes(chain)?,
             load_taxi_paths(chain)?,

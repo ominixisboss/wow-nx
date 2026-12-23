@@ -48,7 +48,7 @@ fn schema() -> Schema {
 }
 
 /// Load SpellFocusObject.dbc from the patch chain into a [`SpellFocusCatalog`].
-pub fn load_spell_focus_catalog(chain: &mut Chain) -> Result<SpellFocusCatalog> {
+pub fn load_spell_focus_catalog(chain: &Chain) -> Result<SpellFocusCatalog> {
     let bytes = chain
         .read_file(SPELL_FOCUS_OBJECT)
         .with_context(|| format!("reading {SPELL_FOCUS_OBJECT}"))?;

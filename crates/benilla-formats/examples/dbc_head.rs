@@ -1,7 +1,7 @@
 //! Each named DBC's header and first rows' raw dwords, to check a column offset against the file.
 fn main() -> anyhow::Result<()> {
     let data = benilla_formats::wow_data().expect("no WoW install found (set $WOW_DATA)");
-    let mut chain = benilla_formats::open_chain(&data)?;
+    let chain = benilla_formats::open_chain(&data)?;
     for name in std::env::args().skip(1) {
         let path = format!("DBFilesClient\\{name}.dbc");
         let Ok(bytes) = chain.read_file(&path) else {

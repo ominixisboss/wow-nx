@@ -34,6 +34,20 @@ pub const WDL_WGSL: &str = include_str!("shaders/wdl.wgsl");
 /// with `VANILLA_ALPHA_KEY` in `shaders/wow_model.wgsl`.
 pub const VANILLA_ALPHA_KEY_REF: f32 = 224.0 / 255.0;
 
+/// Name the material's pipelines in the render pipeline label, keeping Bevy's pass suffix:
+/// `pbr_opaque_mesh_pipeline` becomes `terrain_opaque_mesh_pipeline`. The Switch's per-pipeline
+/// GPU report (`WOWNX_GPU_PIPELINES=1`) prints the label, and `StandardMaterial` prefixed every
+/// extended material's with `pbr_`, so terrain, models and sky were one line of it.
+pub fn label_material_pipelines(descriptor: &mut RenderPipelineDescriptor, material: &str) {
+    if let Some(label) = descriptor.label.as_mut() {
+        let named = match label.strip_prefix("pbr_") {
+            Some(pass) => format!("{material}_{pass}"),
+            None => format!("{material}_{label}"),
+        };
+        *label = named.into();
+    }
+}
+
 /// `StandardMaterial` plus the per-tile layer-blend extension.
 pub type TerrainMaterial = ExtendedMaterial<StandardMaterial, TerrainExtension>;
 
@@ -157,6 +171,15 @@ impl MaterialExtension for WowModelExt {
         layout: &MeshVertexBufferLayoutRef,
         key: MaterialExtensionKey<Self>,
     ) -> Result<(), SpecializedMeshPipelineError> {
+        // The WMO skybox lane draws as `skybox_…`, the rest of the models as `model_…`.
+        label_material_pipelines(
+            descriptor,
+            if key.bind_group_data.sky_depth {
+                "skybox"
+            } else {
+                "model"
+            },
+        );
         // `WOW_RIG_SKIN` skins from the shared buffer's palette. The base layout lacks our joint
         // attributes: rebuild it with Bevy's conditionals (mesh.rs, locations 0-5) plus 10/11.
         if layout.0.contains(crate::ATTRIBUTE_WOW_JOINT_INDEX) {
@@ -348,6 +371,16 @@ impl MaterialExtension for WdlExt {
     fn fragment_shader() -> ShaderRef {
         "embedded://benilla_assets/shaders/wdl.wgsl".into()
     }
+
+    fn specialize(
+        _pipeline: &MaterialExtensionPipeline,
+        descriptor: &mut RenderPipelineDescriptor,
+        _layout: &MeshVertexBufferLayoutRef,
+        _key: MaterialExtensionKey<Self>,
+    ) -> Result<(), SpecializedMeshPipelineError> {
+        label_material_pipelines(descriptor, "wdl");
+        Ok(())
+    }
 }
 
 /// Liquid surfaces, one `liquid.wgsl` arm per reference liquid renderer: ADT MCLQ (the
@@ -400,6 +433,7 @@ impl MaterialExtension for LiquidExt {
         _layout: &MeshVertexBufferLayoutRef,
         _key: MaterialExtensionKey<Self>,
     ) -> Result<(), SpecializedMeshPipelineError> {
+        label_material_pipelines(descriptor, "liquid");
         if let Some(ds) = descriptor.depth_stencil.as_mut() {
             ds.bias.constant = 0;
         }
@@ -440,6 +474,16 @@ impl MaterialExtension for TerrainExtension {
     }
     fn fragment_shader() -> ShaderRef {
         "embedded://benilla_assets/shaders/terrain.wgsl".into()
+    }
+
+    fn specialize(
+        _pipeline: &MaterialExtensionPipeline,
+        descriptor: &mut RenderPipelineDescriptor,
+        _layout: &MeshVertexBufferLayoutRef,
+        _key: MaterialExtensionKey<Self>,
+    ) -> Result<(), SpecializedMeshPipelineError> {
+        label_material_pipelines(descriptor, "terrain");
+        Ok(())
     }
 }
 
@@ -607,7 +651,7 @@ mod tests {
     /// The install's `Shaders\Vertex\Model2.bls`, or `None` (a skip) without an install.
     fn model2_bls() -> Option<Vec<u8>> {
         let data = benilla_formats::wow_data_or_skip!(None);
-        let mut chain = benilla_formats::open_chain(&data).expect("open chain");
+        let chain = benilla_formats::open_chain(&data).expect("open chain");
         let bls = chain
             .read_file("Shaders\\Vertex\\Model2.bls")
             .expect("read Model2.bls");

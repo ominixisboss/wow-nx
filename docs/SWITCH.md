@@ -45,19 +45,27 @@ newlib's malloc lock from ~21 % to ~3 % of its samples. Next:
 - **Inlining.** The profile's top entries were small Bevy functions (parameter checks, table and resource lookups)
   that a full build inlines. Releases now build with `switch-ship` (dependencies in one codegen unit each); our own
   crates stay at 16 units without LTO, since `benilla-app` in one unit does not fit the phone. A CI build has the
-  memory for more (thin LTO, our crates at fewer units): worth measuring there.
+  memory for more, and `.github/workflows/switch.yml` sets it from the environment: thin LTO and 4 codegen units for
+  our crates. Not measured yet: it needs a CI build and a console run.
 - **The call host's parameter checks** (`Appliers::validate_param`, ~4 %): every system that lends the host validates
-  its ~70 parts each frame.
-- **Multi-threaded Update/PostUpdate** (`WOW_MT_UPDATE=1`, `WOW_MT_POSTUPDATE=1`): upstream's switches; on the first
-  try the world load crashed, which turned out to happen without them too. Measure again once the crash is fixed.
-- **Start-up tables load one at a time**: each Startup loader holds the MPQ chain's mutex through its read and parse;
-  a lock-free shared chain would let them run together. The first frame spends ~10 s on them.
-- **GPU:** `pbr_opaque_mesh_pipeline` is ~9–11 of ~14–18 ms in the world, but terrain, models and the sky share that
-  label (their materials extend `StandardMaterial`): label them apart to see which to work on. Bevy's PBR fragment
-  shader is 93 registers after folding its dead shadow paths (from 104).
+  its ~70 parts each frame. `Pair::p1_valid` now validates the host once a run (`VmWith` lends through it), and a
+  member not lent skips its apply and queue; still to be measured on the console.
+- **Multi-threaded Update/PostUpdate** (`WOW_MT_UPDATE=1`, `WOW_MT_POSTUPDATE=1`, `WOW_MT_EXTRACT=1`): upstream's
+  switches; on the first try the world load crashed, which turned out to happen without them too. Still to measure
+  on the console after the crash fix.
+- **Start-up tables**: the first frame spends ~10 s loading them. The shared patch chain is now lock-free
+  (`WorldAssets.chain` is an `Arc<Chain>`, reads are `&self`), so the Startup loaders can run together; not measured
+  on the console yet.
+- **GPU:** `pbr_opaque_mesh_pipeline` is ~9–11 of ~14–18 ms in the world, but terrain, models and the sky shared that
+  label (their materials extend `StandardMaterial`). Each material now names its own pipeline in the report
+  (`label_material_pipelines`): terrain, model, skybox, sky, celestial, star, wdl, liquid and clouds, each with
+  Bevy's pass suffix; plain `StandardMaterial` draws stay `pbr_*`. Which subsystem costs the GPU time still needs a
+  console profile (`WOWNX_GPU_PIPELINES=1`). Bevy's PBR fragment shader is 93 registers after folding its dead shadow
+  paths (from 104).
 - Pipelines built in the first frames are hidden behind the loading picture; a warm cache of translated shaders would
   shorten the start.
-- Upstream #2305 (zone events every frame) and #1865 (frame pacer) are CPU per frame; left to upstream.
+- Upstream #1865 (frame pacer) is CPU per frame; left to upstream. Zone events are not a per-frame cost here:
+  `feed_zone_events` polls every 10th tick and fires only on change (`area.rs`).
 
 Play without an outside server (an idea, not started):
 
@@ -98,6 +106,8 @@ Not done on purpose: no clock changes (stock CPU/GPU), no features turned off fo
 
 ## Rules
 
+- **Goal: 30 fps in the world on the Switch Lite.** `docs/SWITCH-30FPS.md` has the test loop (Switch build, PC
+  emulator, console profile), the state of the work and the open items; update it when you finish a change.
 - `main` tracks upstream only; our work lives on `switch`.
 - deko3d for graphics (Vulkan only as the test above).
 - No game data in the repo: the user's own 1.12.1 client files are read from the SD card.

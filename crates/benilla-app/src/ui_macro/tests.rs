@@ -311,7 +311,7 @@ fn the_entry_vms_icon_chooser_is_listed_on_first_use() {
     let chain = benilla_formats::open_chain(&data).expect("open chain");
     let mut s = UiScript::new().expect("VM");
     s.set_macro_icon_source(super::icon_source(
-        Some(std::sync::Arc::new(std::sync::Mutex::new(chain))),
+        Some(std::sync::Arc::new(chain)),
         Some(data),
     ));
     assert_eq!(s.eval::<String>("return GetMacroIconInfo(1)").unwrap(), "");

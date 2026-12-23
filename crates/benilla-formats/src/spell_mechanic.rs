@@ -48,7 +48,7 @@ fn schema() -> Schema {
 }
 
 /// Load SpellMechanic.dbc from the patch chain into a [`SpellMechanicCatalog`].
-pub fn load_spell_mechanic_catalog(chain: &mut Chain) -> Result<SpellMechanicCatalog> {
+pub fn load_spell_mechanic_catalog(chain: &Chain) -> Result<SpellMechanicCatalog> {
     let bytes = chain
         .read_file(SPELL_MECHANIC)
         .with_context(|| format!("reading {SPELL_MECHANIC}"))?;

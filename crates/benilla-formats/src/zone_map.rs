@@ -12,7 +12,7 @@ pub const ZONE_MAP_EDGE: usize = 128;
 
 /// Load `Interface\WorldMap\<area_name>.zmp` as raw `AreaTable.dbc` ids. A missing file is an
 /// error here, where the client leaves its grid zeroed.
-pub fn load_zone_map(chain: &mut Chain, area_name: &str) -> Result<Vec<u32>> {
+pub fn load_zone_map(chain: &Chain, area_name: &str) -> Result<Vec<u32>> {
     let path = format!("Interface\\WorldMap\\{area_name}.zmp");
     let bytes = chain
         .read_file(&path)

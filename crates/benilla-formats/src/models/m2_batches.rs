@@ -184,13 +184,13 @@ fn parse_bone_seq_translation(
 }
 
 /// Load an M2 from the chain as render submeshes; creatures use [`load_m2_mesh_skinned`].
-pub fn load_m2_mesh(chain: &mut Chain, raw_path: &str) -> Result<Vec<RenderSubmesh>> {
+pub fn load_m2_mesh(chain: &Chain, raw_path: &str) -> Result<Vec<RenderSubmesh>> {
     load_m2_mesh_skinned(chain, raw_path, &[])
 }
 
 /// [`load_m2_mesh`] with `Monster1/2/3` filled from `skins` (`CreatureDisplayInfo` variations).
 pub fn load_m2_mesh_skinned(
-    chain: &mut Chain,
+    chain: &Chain,
     raw_path: &str,
     skins: &[Option<String>],
 ) -> Result<Vec<RenderSubmesh>> {
@@ -204,7 +204,7 @@ pub fn load_m2_mesh_skinned(
 
 /// [`crate::m2_bone_spins`] for a model read from the chain.
 pub fn load_m2_bone_spins(
-    chain: &mut Chain,
+    chain: &Chain,
     raw_path: &str,
 ) -> Result<std::collections::HashMap<u16, crate::BoneSpin>> {
     let path = model_path(raw_path);

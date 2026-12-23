@@ -104,7 +104,7 @@ fn schema() -> Schema {
 }
 
 /// Read `TaxiPathNode.dbc` off the patch chain into a [`TaxiPathNodes`].
-pub fn load_taxi_path_nodes(chain: &mut Chain) -> Result<TaxiPathNodes> {
+pub fn load_taxi_path_nodes(chain: &Chain) -> Result<TaxiPathNodes> {
     let bytes = chain
         .read_file(TAXI_PATH_NODE)
         .context("reading TaxiPathNode.dbc")?;
@@ -134,7 +134,7 @@ mod tests {
     #[test]
     fn shipped_paths_are_single_runs_in_node_index_order() {
         let data = crate::wow_data_or_skip!();
-        let mut chain = crate::open_chain(&data).expect("open chain");
+        let chain = crate::open_chain(&data).expect("open chain");
         let bytes = chain.read_file(TAXI_PATH_NODE).expect("read TaxiPathNode");
         let rs = parse(&bytes, schema(), "TaxiPathNode").expect("parse TaxiPathNode");
         let mut runs = std::collections::HashSet::new();

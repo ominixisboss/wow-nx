@@ -9,7 +9,7 @@ use benilla_formats::{open_chain, parse_m2_render_submeshes};
 #[test]
 fn a_creature_scrolls_on_a_global_sequence() {
     let data = benilla_formats::wow_data_or_skip!();
-    let mut chain = open_chain(&data).expect("open vanilla patch chain");
+    let chain = open_chain(&data).expect("open vanilla patch chain");
     let bytes = chain
         .read_file("Creature\\AirElemental\\AirElemental.m2")
         .expect("AirElemental is in the chain");
@@ -47,7 +47,7 @@ fn a_creature_scrolls_on_a_global_sequence() {
 #[test]
 fn a_gameobject_batch_rotates_with_no_translation_at_all() {
     let data = benilla_formats::wow_data_or_skip!();
-    let mut chain = open_chain(&data).expect("open vanilla patch chain");
+    let chain = open_chain(&data).expect("open vanilla patch chain");
     for (path, batches) in [
         ("World\\Goober\\G_ScryingBowl.m2", 1usize),
         ("World\\Goober\\G_ScourgeRuneCircleCrystal.m2", 1),
@@ -75,7 +75,7 @@ fn a_gameobject_batch_rotates_with_no_translation_at_all() {
 #[test]
 fn a_gameobjects_slots_bake_different_loops() {
     let data = benilla_formats::wow_data_or_skip!();
-    let mut chain = open_chain(&data).expect("open vanilla patch chain");
+    let chain = open_chain(&data).expect("open vanilla patch chain");
     let path = "World\\Lordaeron\\Plagueland\\PassiveDoodads\\BloodOfHeroes\\BloodOfHeroes.m2";
     let bytes = chain.read_file(path).expect("in the chain");
     let dir = path.rsplit_once('\\').expect("a directory").0;
@@ -115,7 +115,7 @@ fn a_gameobjects_slots_bake_different_loops() {
 #[test]
 fn the_bubbling_take_is_half_the_pools_duty_cycle() {
     let data = benilla_formats::wow_data_or_skip!();
-    let mut chain = open_chain(&data).expect("open vanilla patch chain");
+    let chain = open_chain(&data).expect("open vanilla patch chain");
     let bytes = chain
         .read_file("World\\Lordaeron\\Plagueland\\PassiveDoodads\\BloodOfHeroes\\BloodOfHeroes.m2")
         .expect("in the chain");
@@ -158,7 +158,7 @@ fn the_bubbling_take_is_half_the_pools_duty_cycle() {
 #[test]
 fn a_gameobjects_tint_is_keyed_in_a_later_slot_alone() {
     let data = benilla_formats::wow_data_or_skip!();
-    let mut chain = open_chain(&data).expect("open vanilla patch chain");
+    let chain = open_chain(&data).expect("open vanilla patch chain");
     let bytes = chain
         .read_file("World\\Goober\\G_FreezingTrap.m2")
         .expect("in the chain");

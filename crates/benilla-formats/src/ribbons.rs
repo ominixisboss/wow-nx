@@ -360,7 +360,7 @@ mod tests {
     #[test]
     fn real_holy_smite_slash_ribbons_are_keyed_flares() {
         let data = crate::wow_data_or_skip!();
-        let mut chain = crate::open_chain(&data).expect("open chain");
+        let chain = crate::open_chain(&data).expect("open chain");
         let bytes = chain
             .read_file("Spells\\HolySmite_Low_Chest.m2")
             .expect("read HolySmite_Low_Chest.m2");
@@ -388,7 +388,7 @@ mod tests {
     #[test]
     fn real_thrown_dagger_trail_is_lit_only_in_flight() {
         let data = crate::wow_data_or_skip!();
-        let mut chain = crate::open_chain(&data).expect("open chain");
+        let chain = crate::open_chain(&data).expect("open chain");
         let bytes = chain
             .read_file("Item\\ObjectComponents\\Weapon\\Thrown_1H_Dagger_A_01.m2")
             .expect("read Thrown_1H_Dagger_A_01.m2");
@@ -408,7 +408,7 @@ mod tests {
     #[test]
     fn real_frost_trap_upper_streamers_light_only_inside_the_trigger() {
         let data = crate::wow_data_or_skip!();
-        let mut chain = crate::open_chain(&data).expect("open chain");
+        let chain = crate::open_chain(&data).expect("open chain");
         let bytes = chain
             .read_file("World\\Goober\\G_FrostTrap.m2")
             .expect("read G_FrostTrap.m2");

@@ -505,7 +505,7 @@ fn kit_from_record(r: &benilla_dbc::Record) -> VisualKit {
 }
 
 /// Read the four spell visual tables off the patch chain.
-pub fn load_spell_visual_catalog(chain: &mut Chain) -> Result<SpellVisualCatalog> {
+pub fn load_spell_visual_catalog(chain: &Chain) -> Result<SpellVisualCatalog> {
     let sv_bytes = chain
         .read_file(SPELL_VISUAL)
         .context("reading SpellVisual.dbc")?;

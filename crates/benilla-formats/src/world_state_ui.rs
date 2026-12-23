@@ -104,7 +104,7 @@ fn schema() -> Schema {
 }
 
 /// Read `WorldStateUI.dbc` off the patch chain.
-pub fn load_world_state_ui_catalog(chain: &mut Chain) -> Result<WorldStateUiCatalog> {
+pub fn load_world_state_ui_catalog(chain: &Chain) -> Result<WorldStateUiCatalog> {
     let bytes = chain
         .read_file(WORLD_STATE_UI)
         .context("reading WorldStateUI.dbc")?;

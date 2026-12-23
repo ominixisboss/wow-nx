@@ -19,7 +19,7 @@ use benilla_protocol::EntityKind;
 
 use crate::go_anim::GoStateDispatch;
 use crate::net::NetEntity;
-use benilla_assets::{AssetSet, LockRecover, WorldAssets};
+use benilla_assets::{AssetSet, WorldAssets};
 use benilla_world::schedule::WorldStage;
 
 use super::emitter_pool::AmbientEmitterPool;
@@ -32,10 +32,7 @@ pub(super) struct GoSounds(GameObjectSounds);
 
 fn load_go_sounds(mut commands: Commands, assets: Option<Res<WorldAssets>>) {
     let Some(assets) = assets else { return };
-    let loaded = {
-        let mut chain = assets.chain.lock_recover();
-        benilla_formats::load_gameobject_sounds(&mut chain)
-    };
+    let loaded = benilla_formats::load_gameobject_sounds(assets.chain.as_ref());
     match loaded {
         Ok(s) => {
             info!("sound: {} GameObject displays with sound slots", s.len());

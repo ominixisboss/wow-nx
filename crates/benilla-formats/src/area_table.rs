@@ -121,7 +121,7 @@ fn schema() -> Schema {
 }
 
 /// Read `AreaTable.dbc` off the patch chain into an [`AreaTableCatalog`].
-pub fn load_area_table_catalog(chain: &mut Chain) -> Result<AreaTableCatalog> {
+pub fn load_area_table_catalog(chain: &Chain) -> Result<AreaTableCatalog> {
     let bytes = chain
         .read_file(AREA_TABLE)
         .context("reading AreaTable.dbc")?;

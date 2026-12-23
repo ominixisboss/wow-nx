@@ -44,7 +44,7 @@ fn schema() -> Schema {
 }
 
 /// Load `StableSlotPrices.dbc` from the patch chain.
-pub fn load_stable_slot_prices(chain: &mut Chain) -> Result<StableSlotPrices> {
+pub fn load_stable_slot_prices(chain: &Chain) -> Result<StableSlotPrices> {
     let bytes = chain
         .read_file(STABLE_SLOT_PRICES)
         .with_context(|| format!("reading {STABLE_SLOT_PRICES}"))?;

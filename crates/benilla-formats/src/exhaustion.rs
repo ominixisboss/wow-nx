@@ -37,7 +37,7 @@ fn exhaustion_schema() -> Schema {
 }
 
 /// Load Exhaustion.dbc from the patch chain.
-pub fn load_exhaustion(chain: &mut Chain) -> Result<Vec<ExhaustionRow>> {
+pub fn load_exhaustion(chain: &Chain) -> Result<Vec<ExhaustionRow>> {
     let bytes = chain
         .read_file(EXHAUSTION)
         .with_context(|| format!("reading {EXHAUSTION}"))?;

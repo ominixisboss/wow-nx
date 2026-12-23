@@ -15,7 +15,7 @@ fn main() -> anyhow::Result<()> {
         .or_else(benilla_formats::wow_data)
         .expect("no WoW install found (set $WOW_DATA or pass the dir)");
     let path = args.next().expect("usage: seamswing [data] <path.m2>");
-    let mut chain = open_chain(&data)?;
+    let chain = open_chain(&data)?;
     let bytes = chain.read_file(&path)?;
     let denied = benilla_formats::non_separable_billboard_bones(&bytes);
     println!("welded billboard bones: {denied:?}");

@@ -202,7 +202,7 @@ pub fn parse_m2_animation_summary(bytes: &[u8]) -> Result<M2AnimSummary> {
 }
 
 /// Read an M2's animation-channel summary from the chain, by model or doodad (`.mdx`/`.mdl`) path.
-pub fn load_m2_animation_summary(chain: &mut Chain, raw_path: &str) -> Result<M2AnimSummary> {
+pub fn load_m2_animation_summary(chain: &Chain, raw_path: &str) -> Result<M2AnimSummary> {
     let path = model_name(raw_path);
     let bytes = chain
         .read_file(&path)

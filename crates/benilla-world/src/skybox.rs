@@ -26,7 +26,7 @@ use crate::view::WorldCamera;
 use benilla_assets::coords::{bevy_to_wow, wow_to_bevy};
 use benilla_assets::materials::WowModelMaterial;
 use benilla_assets::WmoModel;
-use benilla_assets::{LockRecover, WorldAssets};
+use benilla_assets::WorldAssets;
 
 /// The MOGP/MOGI group flag asking for the root's MOSB sky; the loader keeps the MOGP copy in
 /// `WmoGroupNav::flags`.
@@ -197,10 +197,9 @@ fn build_skybox(
     let spins = if crate::dev_state::deterministic_run() {
         Default::default()
     } else {
-        benilla_formats::load_m2_bone_spins(&mut world_assets.chain.lock_recover(), path)
-            .unwrap_or_default()
+        benilla_formats::load_m2_bone_spins(world_assets.chain.as_ref(), path).unwrap_or_default()
     };
-    let subs = benilla_formats::load_m2_mesh(&mut world_assets.chain.lock_recover(), path);
+    let subs = benilla_formats::load_m2_mesh(world_assets.chain.as_ref(), path);
     let subs = match subs {
         Ok(subs) if !subs.is_empty() => subs,
         Ok(_) => {

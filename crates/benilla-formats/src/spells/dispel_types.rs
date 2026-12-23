@@ -52,7 +52,7 @@ impl SpellDispelTypes {
 }
 
 /// Load `SpellDispelType.dbc` off the patch chain, keeping only the rows the gate names.
-pub fn load_spell_dispel_types(chain: &mut Chain) -> Result<SpellDispelTypes> {
+pub fn load_spell_dispel_types(chain: &Chain) -> Result<SpellDispelTypes> {
     let bytes = chain
         .read_file("DBFilesClient\\SpellDispelType.dbc")
         .context("reading SpellDispelType.dbc")?;

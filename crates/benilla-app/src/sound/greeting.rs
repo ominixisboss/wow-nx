@@ -40,7 +40,7 @@ use benilla_protocol::EntityKind;
 use crate::net::{ActiveMover, Guid, GuidIndex, NetEntity, ObjectStore, SelfPlayer};
 use crate::target::{RelUnit, RelationWorld, Relations};
 use crate::ui_session::LatchVocal;
-use benilla_assets::{AssetSet, LockRecover, WorldAssets};
+use benilla_assets::{AssetSet, WorldAssets};
 use benilla_world::schedule::WorldStage;
 use benilla_world::view::WorldCamera;
 
@@ -95,10 +95,7 @@ fn greet_line(seq: usize, pissed_variations: usize) -> (GreetLine, usize) {
 
 fn load_npc_greetings(mut commands: Commands, assets: Option<Res<WorldAssets>>) {
     let Some(assets) = assets else { return };
-    let loaded = {
-        let mut chain = assets.chain.lock_recover();
-        benilla_formats::load_npc_greeting_catalog(&mut chain)
-    };
+    let loaded = benilla_formats::load_npc_greeting_catalog(assets.chain.as_ref());
     match loaded {
         Ok(cat) => {
             info!("sound: {} NPC greeting rows", cat.len());

@@ -1082,7 +1082,7 @@ fn global_strings() -> Option<&'static str> {
     static SRC: OnceLock<Option<String>> = OnceLock::new();
     SRC.get_or_init(|| {
         let data = benilla_formats::wow_data()?;
-        let mut chain = benilla_formats::open_chain(&data).ok()?;
+        let chain = benilla_formats::open_chain(&data).ok()?;
         let bytes = chain
             .read_file("Interface\\FrameXML\\GlobalStrings.lua")
             .ok()?;

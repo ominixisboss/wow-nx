@@ -71,7 +71,7 @@ fn undercity_144_keeps_its_bake_despite_a_short_mocv() {
 #[test]
 fn only_one_group_in_the_corpus_has_a_short_mocv() {
     let data = benilla_formats::wow_data_or_skip!();
-    let mut reader = Chain::open(&data).expect("open vanilla patch chain");
+    let reader = Chain::open(&data).expect("open vanilla patch chain");
     let mut roots: Vec<String> = reader
         .list()
         .expect("list the patch chain")

@@ -28,7 +28,7 @@ pub struct PackageRow {
 }
 
 /// Load `Package.dbc`'s rows, in file order.
-pub fn load_packages(chain: &mut Chain) -> Result<Vec<PackageRow>> {
+pub fn load_packages(chain: &Chain) -> Result<Vec<PackageRow>> {
     let bytes = chain.read_file(PACKAGE).context("reading Package.dbc")?;
     let mut schema = Schema::new("Package");
     for i in 0..PACKAGE_FIELDS {

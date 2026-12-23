@@ -39,7 +39,7 @@ use bevy::prelude::*;
 use benilla_formats::{SoundKitCatalog, VocalUiSoundCatalog, VOCAL_UI_LINES};
 
 use crate::net::{ObjectStore, SelfPlayer};
-use benilla_assets::{AssetSet, LockRecover, WorldAssets};
+use benilla_assets::{AssetSet, WorldAssets};
 use benilla_world::schedule::WorldStage;
 
 use super::kit::{self, Bus, KitRef, PlayExtras, SoundCategory, SoundKits};
@@ -179,10 +179,7 @@ impl VocalSpeech {
 
 fn load_vocal_ui_sounds(mut commands: Commands, assets: Option<Res<WorldAssets>>) {
     let Some(assets) = assets else { return };
-    let loaded = {
-        let mut chain = assets.chain.lock_recover();
-        benilla_formats::load_vocal_ui_sounds(&mut chain)
-    };
+    let loaded = benilla_formats::load_vocal_ui_sounds(assets.chain.as_ref());
     match loaded {
         Ok(cat) => {
             info!("sound: {} vocal UI error-speech rows", cat.len());

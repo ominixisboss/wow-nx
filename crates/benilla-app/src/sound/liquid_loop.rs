@@ -16,7 +16,7 @@ use benilla_assets::coords::{bevy_to_wow, wow_to_bevy};
 use benilla_formats::WaterSoundCatalog;
 
 use crate::net::Embodied;
-use benilla_assets::{AssetSet, LockRecover, WorldAssets};
+use benilla_assets::{AssetSet, WorldAssets};
 use benilla_world::schedule::WorldStage;
 
 use super::kit::{
@@ -61,10 +61,7 @@ struct LiquidLoopState {
 
 fn load_water_sounds(mut commands: Commands, assets: Option<Res<WorldAssets>>) {
     let Some(assets) = assets else { return };
-    let loaded = {
-        let mut chain = assets.chain.lock_recover();
-        benilla_formats::load_water_sound_catalog(&mut chain)
-    };
+    let loaded = benilla_formats::load_water_sound_catalog(assets.chain.as_ref());
     match loaded {
         Ok(cat) => {
             info!("sound: {} SoundWaterType rows", cat.len());

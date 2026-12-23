@@ -69,6 +69,10 @@ jobs:
         env:
           WOWNX_SHIP: "1"
           WOWNX_BUILD_NUMBER: ${{ github.run_number }}
+          # CI-only inlining boost: the runner has the memory the phone builds on lacks (Cargo.toml, switch-ship).
+          # Thin LTO and 4 codegen units for our crates; dependencies stay at one unit through the manifest table.
+          CARGO_PROFILE_SWITCH_SHIP_LTO: "thin"
+          CARGO_PROFILE_SWITCH_SHIP_CODEGEN_UNITS: "4"
         run: sh switch/build-benilla.sh -j"$(nproc)"
 
       - name: Package

@@ -31,7 +31,7 @@ fn schema() -> Schema {
 }
 
 /// The armor school (`0x53f510`): `None` when no row is flagged, the reference's -1.
-pub fn load_armor_school(chain: &mut Chain) -> Result<Option<u8>> {
+pub fn load_armor_school(chain: &Chain) -> Result<Option<u8>> {
     let bytes = chain
         .read_file(RESISTANCES)
         .with_context(|| format!("reading {RESISTANCES}"))?;

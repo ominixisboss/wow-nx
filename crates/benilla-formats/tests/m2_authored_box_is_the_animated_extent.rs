@@ -9,7 +9,7 @@ const BIRD: &str = "World\\critter\\birds\\Bird01.m2";
 #[test]
 fn the_birds_authored_box_covers_a_flight_path_its_bind_pose_never_hints_at() {
     let data = benilla_formats::wow_data_or_skip!();
-    let mut chain = open_chain(&data).expect("open vanilla patch chain");
+    let chain = open_chain(&data).expect("open vanilla patch chain");
     let bytes = chain.read_file(BIRD).expect("Bird01.m2 in the chain");
 
     let anims = parse_m2_animations(&bytes);

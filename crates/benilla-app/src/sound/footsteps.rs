@@ -43,7 +43,7 @@ use crate::entities::{CollisionHeight, Creatures};
 use crate::items::Items;
 use crate::net::{NetEntity, ObjectStore};
 use crate::player::swim_enter_depth;
-use benilla_assets::{AssetSet, LockRecover, WorldAssets};
+use benilla_assets::{AssetSet, WorldAssets};
 use benilla_protocol::EntityKind;
 use benilla_world::schedule::WorldStage;
 
@@ -61,10 +61,7 @@ const FOLEY_HEIGHT: f32 = 2.0;
 
 fn load_footsteps(mut commands: Commands, assets: Option<Res<WorldAssets>>) {
     let Some(assets) = assets else { return };
-    let loaded = {
-        let mut chain = assets.chain.lock_recover();
-        benilla_formats::load_footstep_catalog(&mut chain)
-    };
+    let loaded = benilla_formats::load_footstep_catalog(assets.chain.as_ref());
     match loaded {
         Ok(cat) => {
             info!("sound: {} footstep lookup rows", cat.len());

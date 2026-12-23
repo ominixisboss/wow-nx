@@ -81,7 +81,7 @@ fn schema() -> Schema {
 }
 
 /// Read `WorldMapContinent.dbc` off the patch chain into a [`WorldMapContinentCatalog`].
-pub fn load_world_map_continent_catalog(chain: &mut Chain) -> Result<WorldMapContinentCatalog> {
+pub fn load_world_map_continent_catalog(chain: &Chain) -> Result<WorldMapContinentCatalog> {
     let bytes = chain
         .read_file(WORLD_MAP_CONTINENT)
         .context("reading WorldMapContinent.dbc")?;

@@ -251,9 +251,15 @@ struct WarmBoothCam;
 /// Warm-pass state; the loading screen holds its cover on [`Self::satisfied`].
 #[derive(Resource, Default)]
 pub(crate) struct WarmPass {
-    /// `Time<Real>` when the menagerie spawned under this cover, `None` when idle. Real, because
-    /// `Time<Virtual>` clamps its delta at 250 ms and would shrink the stalls being timed.
+    /// `Time<Real>` of the frame that spawned the menagerie under this cover, `None` when idle.
+    /// Real, because `Time<Virtual>` clamps its delta at 250 ms and would shrink the stalls
+    /// being timed.
     spawned_at: Option<f32>,
+    /// `Time<Real>` of the last frame that made warm progress: a rig revealed or a pipeline
+    /// settled. The timeout fires after [`WARM_TIMEOUT_SECS`] with no progress.
+    progress_at: f32,
+    /// Pipelines settled at the last paced frame, to see a settle between frames.
+    settled_seen: usize,
     /// This cover's warm work is done (drained, timed out, or not applicable).
     done: bool,
     /// The 1x1 stand-in texture [`warm_effect_lane`] binds, held strong for the pass's life.
@@ -330,8 +336,16 @@ type WarmRigVis<'w, 's> = Query<
 >;
 
 /// Never hold a cover unbounded: on timeout the pass warns and releases, and what remains
-/// compiles live.
-const WARM_TIMEOUT_SECS: f32 = 10.0;
+/// compiles live. The clock restarts on every reveal or settle, so this is the longest a pass
+/// may stall, not its total duration; the spawn frame, which builds the interface and spawns
+/// the menagerie, is inside the first window.
+const WARM_TIMEOUT_SECS: f32 = 15.0;
+
+/// Whether the pass has gone [`WARM_TIMEOUT_SECS`] without progress at `now`.
+fn warm_stalled(now: f32, progress_at: f32) -> bool {
+    now - progress_at >= WARM_TIMEOUT_SECS
+}
+
 fn run_warm_pass(
     mut commands: Commands,
     mut warm: ResMut<WarmPass>,
@@ -353,6 +367,8 @@ fn run_warm_pass(
         // No cover: a leftover menagerie despawns, and `done` keeps the gate open.
         warm.done = true;
         warm.spawned_at = None;
+        warm.progress_at = 0.0;
+        warm.settled_seen = 0;
         warm.effect_tex = None;
         warm.showing.clear();
         despawn_rigs(&mut commands, &rigs);
@@ -381,6 +397,8 @@ fn run_warm_pass(
             return;
         }
         warm.spawned_at = Some(now);
+        warm.progress_at = now;
+        warm.settled_seen = watch.0.settled.load(Ordering::Relaxed);
         warm.last_reveal = now;
         warm.revealed = 0;
         warm.reveal_frames = 0;
@@ -452,11 +470,18 @@ fn run_warm_pass(
     }
     let all_revealed = revealed_now == 0;
     let last_reveal = warm.last_reveal;
+    let settled = watch.0.settled.load(Ordering::Relaxed);
     let pending = watch
         .0
         .created
         .load(Ordering::Relaxed)
-        .saturating_sub(watch.0.settled.load(Ordering::Relaxed));
+        .saturating_sub(settled);
+    // A reveal or a settling pipeline renews the timeout: a slow pass that is still working must
+    // not time out. The spawn frame's work is inside the first window, which starts at spawn.
+    if revealed_now > 0 || settled > warm.settled_seen {
+        warm.progress_at = now;
+    }
+    warm.settled_seen = settled;
     if all_revealed && pending == 0 && now - last_reveal >= WARM_SETTLE_SECS {
         warm.done = true;
         warm.warmed_once = true;
@@ -468,7 +493,7 @@ fn run_warm_pass(
             now - spawned,
             warm.reveal_frames,
         );
-    } else if now - spawned >= WARM_TIMEOUT_SECS {
+    } else if warm_stalled(now, warm.progress_at) {
         warm.done = true;
         warm.effect_tex = None;
         despawn_rigs(&mut commands, &rigs);
@@ -818,5 +843,30 @@ mod cover_tests {
             "a live frame is uncovered"
         );
         assert!(covered(PresentHold::holding()), "a held one is covered");
+    }
+}
+
+#[cfg(test)]
+mod timeout_tests {
+    use super::{warm_stalled, WARM_TIMEOUT_SECS};
+
+    /// A reveal or a settling pipeline renews the clock: a pass that is still working must not
+    /// time out, even when its frames are slow.
+    #[test]
+    fn progress_renews_the_timeout_clock() {
+        let spawned = 100.0;
+        let progress_at = 102.5;
+        assert!(
+            !warm_stalled(spawned + WARM_TIMEOUT_SECS, progress_at),
+            "WARM_TIMEOUT_SECS after spawn, but only 12.5 s after the last progress"
+        );
+        assert!(warm_stalled(progress_at + WARM_TIMEOUT_SECS, progress_at));
+    }
+
+    /// With no progress for WARM_TIMEOUT_SECS, the pass gives up and releases the cover.
+    #[test]
+    fn a_stalled_pass_times_out() {
+        assert!(!warm_stalled(100.0 + WARM_TIMEOUT_SECS - 0.01, 100.0));
+        assert!(warm_stalled(100.0 + WARM_TIMEOUT_SECS, 100.0));
     }
 }

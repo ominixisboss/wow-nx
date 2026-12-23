@@ -63,7 +63,7 @@ fn schema() -> Schema {
     s
 }
 
-pub fn load_server_messages_catalog(chain: &mut Chain) -> Result<ServerMessagesCatalog> {
+pub fn load_server_messages_catalog(chain: &Chain) -> Result<ServerMessagesCatalog> {
     let bytes = chain
         .read_file(SERVER_MESSAGES)
         .context("reading ServerMessages.dbc")?;

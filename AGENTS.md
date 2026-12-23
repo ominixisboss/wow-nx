@@ -19,4 +19,11 @@ The rest of the root is code and data: `crates/` the workspace, `reference/` ben
 tables vendored at a pinned commit, which the tests check against, `scripts/` the gates and
 instruments, `third_party/` vendored code.
 
+## On this branch (`switch`): the Switch Lite at 30 fps
+
+**The goal is 30 fps in the world on a Nintendo Switch Lite.** Read `docs/SWITCH-30FPS.md` before any
+speed or Switch work: it has the test loop (Switch build, PC emulator run, console profile), what is
+done, the open items in expected order of gain, and the rules for agents. Tick the item and record
+what you measured when you finish, so the next agent continues from the tree.
+
 @docs/METHOD.md

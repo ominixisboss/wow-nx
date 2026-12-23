@@ -81,7 +81,7 @@ fn schema() -> Schema {
 }
 
 /// Read `TaxiNodes.dbc` off the patch chain into a [`TaxiNodes`] catalog.
-pub fn load_taxi_nodes(chain: &mut Chain) -> Result<TaxiNodes> {
+pub fn load_taxi_nodes(chain: &Chain) -> Result<TaxiNodes> {
     let bytes = chain
         .read_file(TAXI_NODES)
         .context("reading TaxiNodes.dbc")?;

@@ -28,7 +28,7 @@ use benilla_ui::script::{
 use crate::net::{ObjectStore, SelfPlayer};
 use crate::player::Player;
 use benilla_assets::MapCatalogRes;
-use benilla_assets::{LockRecover, WorldAssets};
+use benilla_assets::WorldAssets;
 use benilla_world::map_proj::{self, WorldProj, ZoneRect};
 use benilla_world::world_map::CurrentMap;
 
@@ -128,13 +128,13 @@ fn map_row_view(
 /// The catalog off the patch chain, the pure half of [`seed_world_map_catalog`]; `None` when a
 /// DBC fails to load, which disables the map window.
 pub(crate) fn build_catalog(
-    chain: &mut benilla_formats::Chain,
+    chain: &benilla_formats::Chain,
     areas: &benilla_formats::AreaTableCatalog,
     maps: &MapCatalogRes,
 ) -> Option<(Vec<WorldMapContinentView>, WorldMapUiData)> {
-    let loaded = load_world_map_area_catalog(&mut *chain).and_then(|wma| {
-        let wmc = load_world_map_continent_catalog(&mut *chain)?;
-        let wmo = load_world_map_overlay_catalog(&mut *chain)?;
+    let loaded = load_world_map_area_catalog(chain).and_then(|wma| {
+        let wmc = load_world_map_continent_catalog(chain)?;
+        let wmo = load_world_map_overlay_catalog(chain)?;
         Ok((wma, wmc, wmo))
     });
     let (wma, wmc, wmo) = match loaded {
@@ -190,7 +190,7 @@ pub(crate) fn build_catalog(
 
         // The area bitmap as 1-based zone indices: the load-time remap `0x4a6070`, a one-hop
         // parent rollup, then the (mapId, areaId) match.
-        let zone_grid: Vec<u16> = match load_zone_map(&mut *chain, &cont.name) {
+        let zone_grid: Vec<u16> = match load_zone_map(chain, &cont.name) {
             Ok(grid) => grid
                 .iter()
                 .map(|&raw| {
@@ -344,8 +344,7 @@ fn build_catalog_from_world(world: &World) -> Option<(Vec<WorldMapContinentView>
     let assets = world.get_resource::<WorldAssets>()?;
     let maps = world.get_resource::<MapCatalogRes>()?;
     let areas = world.get_resource::<crate::area::AreaTableRes>()?;
-    let mut chain = assets.chain.lock_recover();
-    build_catalog(&mut chain, &areas.0, maps)
+    build_catalog(assets.chain.as_ref(), &areas.0, maps)
 }
 
 /// What the landmark sources are built over besides the rows, the world states and the marker:

@@ -17,7 +17,7 @@ const CLOSED: u16 = 147;
 #[test]
 fn the_rookery_egg_keys_its_hatch_in_despawn_not_in_the_state_family() {
     let data = benilla_formats::wow_data_or_skip!();
-    let mut chain = open_chain(&data).expect("open vanilla patch chain");
+    let chain = open_chain(&data).expect("open vanilla patch chain");
     let bytes = chain.read_file(EGG).expect("the egg M2 is in the chain");
     let anims = parse_m2_animations(&bytes);
     let seq = |id: u16| {

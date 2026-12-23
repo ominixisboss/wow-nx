@@ -146,7 +146,7 @@ fn schema() -> Schema {
 }
 
 /// Read `WMOAreaTable.dbc` off the patch chain.
-pub fn load_wmo_area_catalog(chain: &mut Chain) -> Result<WmoAreaCatalog> {
+pub fn load_wmo_area_catalog(chain: &Chain) -> Result<WmoAreaCatalog> {
     let bytes = chain
         .read_file("DBFilesClient\\WMOAreaTable.dbc")
         .context("reading WMOAreaTable.dbc")?;

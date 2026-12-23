@@ -921,12 +921,8 @@ fn load_quest_header_names(
     mut commands: Commands,
     assets: Option<Res<benilla_assets::WorldAssets>>,
 ) {
-    use benilla_assets::LockRecover;
     let Some(assets) = assets else { return };
-    let loaded = {
-        let mut chain = assets.chain.lock_recover();
-        benilla_formats::load_quest_header_names(&mut chain)
-    };
+    let loaded = benilla_formats::load_quest_header_names(assets.chain.as_ref());
     match loaded {
         Ok(names) => commands.insert_resource(QuestHeaderNamesRes(names)),
         Err(e) => warn!("ui_quest_log: quest header names failed to load: {e:#}"),
@@ -939,12 +935,8 @@ pub(crate) struct QuestTagNamesRes(pub benilla_formats::QuestTagNames);
 
 /// Startup: reads the `QuestInfo.dbc` tag names off the patch chain.
 fn load_quest_tag_names(mut commands: Commands, assets: Option<Res<benilla_assets::WorldAssets>>) {
-    use benilla_assets::LockRecover;
     let Some(assets) = assets else { return };
-    let loaded = {
-        let mut chain = assets.chain.lock_recover();
-        benilla_formats::load_quest_tag_names(&mut chain)
-    };
+    let loaded = benilla_formats::load_quest_tag_names(assets.chain.as_ref());
     match loaded {
         Ok(names) => commands.insert_resource(QuestTagNamesRes(names)),
         Err(e) => warn!("ui_quest_log: quest tag names failed to load: {e:#}"),

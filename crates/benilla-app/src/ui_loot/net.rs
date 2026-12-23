@@ -55,7 +55,7 @@ fn on_response(
     let Some(latch_before) = set.p0().select(guid, loot_type) else {
         return;
     };
-    if let Some(mut bind) = set.p1() {
+    if let Some(mut bind) = set.p1_valid() {
         bind.bind();
     }
     set.p0().open(guid, loot_type, gold, rows, latch_before);

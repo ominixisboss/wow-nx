@@ -47,7 +47,7 @@ fn schema() -> Schema {
     s
 }
 
-pub fn load_game_tips(chain: &mut Chain) -> Result<GameTipsCatalog> {
+pub fn load_game_tips(chain: &Chain) -> Result<GameTipsCatalog> {
     let bytes = chain.read_file(GAME_TIPS).context("reading GameTips.dbc")?;
     let rs = parse(&bytes, schema(), "GameTips")?;
     let locale = chain.locale();

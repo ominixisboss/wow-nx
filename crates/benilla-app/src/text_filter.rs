@@ -913,16 +913,13 @@ fn load_text_filter_lists(
     assets: Option<Res<benilla_assets::WorldAssets>>,
 ) {
     let Some(assets) = assets else { return };
-    let (profanity, spam, names, reserved) = {
-        use benilla_assets::LockRecover;
-        let mut chain = assets.chain.lock_recover();
-        (
-            benilla_formats::load_chat_profanity(&mut chain),
-            benilla_formats::load_spam_messages(&mut chain),
-            benilla_formats::load_names_profanity(&mut chain),
-            benilla_formats::load_names_reserved(&mut chain),
-        )
-    };
+    let chain = assets.chain.as_ref();
+    let (profanity, spam, names, reserved) = (
+        benilla_formats::load_chat_profanity(chain),
+        benilla_formats::load_spam_messages(chain),
+        benilla_formats::load_names_profanity(chain),
+        benilla_formats::load_names_reserved(chain),
+    );
     // A missing list passes everything; name it and carry on.
     let profanity = profanity
         .inspect_err(|e| warn!("chat profanity filter unavailable: {e:#}"))

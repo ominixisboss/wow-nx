@@ -502,10 +502,7 @@ mod tests {
             let tables = benilla_formats::CharSections::load(&mut chain).expect("CharSections");
             let items = benilla_formats::load_item_display_catalog(&mut chain).expect("items");
             self.app
-                .insert_resource(SkinSections::new(
-                    tables,
-                    std::sync::Arc::new(std::sync::Mutex::new(chain)),
-                ))
+                .insert_resource(SkinSections::new(tables, std::sync::Arc::new(chain)))
                 .insert_resource(ItemDisplays::icons_for_tests(items))
                 .add_systems(
                     Update,

@@ -20,7 +20,7 @@ use benilla_ui::script::{
 };
 
 use crate::net::{ClientCommand, NetCommands, ObjectStore, SelfPlayer};
-use benilla_assets::{AssetSet, LockRecover, WorldAssets};
+use benilla_assets::{AssetSet, WorldAssets};
 
 mod live;
 pub(crate) use live::TalentLive;
@@ -41,10 +41,7 @@ impl Plugin for UiTalentPlugin {
 
 fn load_talents(mut commands: Commands, assets: Option<Res<WorldAssets>>) {
     let Some(assets) = assets else { return };
-    let loaded = {
-        let mut chain = assets.chain.lock_recover();
-        benilla_formats::load_talent_catalog(&mut chain)
-    };
+    let loaded = benilla_formats::load_talent_catalog(assets.chain.as_ref());
     match loaded {
         Ok(catalog) => {
             info!("ui_talent: {} talent(s) in the catalog", catalog.len());

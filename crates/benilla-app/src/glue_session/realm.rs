@@ -100,13 +100,12 @@ fn load_categories(
     mut tables: ResMut<RealmTables>,
     assets: Option<Res<benilla_assets::WorldAssets>>,
 ) {
-    use benilla_assets::LockRecover;
     let Some(assets) = assets else {
         return;
     };
-    let mut chain = assets.chain.lock_recover();
-    let region = benilla_formats::client_region(&chain);
-    match benilla_formats::load_realm_categories(&mut chain, region) {
+    let chain = assets.chain.as_ref();
+    let region = benilla_formats::client_region(chain);
+    match benilla_formats::load_realm_categories(chain, region) {
         Ok(categories) => {
             info!(
                 "realm list: Region {region}, categories {:?}",
@@ -136,12 +135,11 @@ fn load_realm_types(
     mut tables: ResMut<RealmTables>,
     assets: Option<Res<benilla_assets::WorldAssets>>,
 ) {
-    use benilla_assets::LockRecover;
     let Some(assets) = assets else {
         return;
     };
-    let mut chain = assets.chain.lock_recover();
-    match benilla_formats::load_realm_configs(&mut chain) {
+    let chain = assets.chain.as_ref();
+    match benilla_formats::load_realm_configs(chain) {
         Ok(types) => {
             info!(
                 "realm list: {} Cfg_Configs.dbc realm types",

@@ -11,7 +11,7 @@ use benilla_formats::SpellCatalog;
 use benilla_protocol::messages::ActionButton;
 
 use crate::ui_unit::UnitFeed;
-use benilla_assets::{AssetSet, LockRecover, WorldAssets};
+use benilla_assets::{AssetSet, WorldAssets};
 
 mod cast_fail;
 mod cast_lines;
@@ -503,10 +503,7 @@ pub(crate) struct SpellMechanics {
 
 fn load_spell_mechanics(mut commands: Commands, assets: Option<Res<benilla_assets::WorldAssets>>) {
     let Some(assets) = assets else { return };
-    let loaded = {
-        let mut chain = benilla_assets::LockRecover::lock_recover(&*assets.chain);
-        benilla_formats::load_spell_mechanic_catalog(&mut chain)
-    };
+    let loaded = benilla_formats::load_spell_mechanic_catalog(assets.chain.as_ref());
     match loaded {
         Ok(catalog) => {
             debug!("ui_action: {} spell-mechanic name(s)", catalog.len());
@@ -546,43 +543,35 @@ impl Plugin for UiActionPlugin {
 
 fn load_spells(mut commands: Commands, assets: Option<Res<WorldAssets>>) {
     let Some(assets) = assets else { return };
-    let loaded = {
-        let mut chain = assets.chain.lock_recover();
-        benilla_formats::load_spell_catalog(&mut chain)
-    };
+    let loaded = benilla_formats::load_spell_catalog(assets.chain.as_ref());
     match loaded {
         Ok(catalog) => {
             let forms = {
-                let mut chain = assets.chain.lock_recover();
-                benilla_formats::load_shapeshift_forms(&mut chain).unwrap_or_else(|e| {
+                benilla_formats::load_shapeshift_forms(assets.chain.as_ref()).unwrap_or_else(|e| {
                     warn!("ui_action: SpellShapeshiftForm.dbc failed — stance paging off: {e:#}");
                     Default::default()
                 })
             };
             let ranges = {
-                let mut chain = assets.chain.lock_recover();
-                benilla_formats::load_spell_ranges(&mut chain).unwrap_or_else(|e| {
+                benilla_formats::load_spell_ranges(assets.chain.as_ref()).unwrap_or_else(|e| {
                     warn!("ui_action: SpellRange.dbc failed — range indicator off: {e:#}");
                     benilla_formats::SpellRangeCatalog::default()
                 })
             };
             let cast_times = {
-                let mut chain = assets.chain.lock_recover();
-                benilla_formats::load_spell_cast_times(&mut chain).unwrap_or_else(|e| {
+                benilla_formats::load_spell_cast_times(assets.chain.as_ref()).unwrap_or_else(|e| {
                     warn!("ui_action: SpellCastTimes.dbc failed — cast-time cell off: {e:#}");
                     Default::default()
                 })
             };
             let durations = {
-                let mut chain = assets.chain.lock_recover();
-                benilla_formats::load_spell_durations(&mut chain).unwrap_or_else(|e| {
+                benilla_formats::load_spell_durations(assets.chain.as_ref()).unwrap_or_else(|e| {
                     warn!("ui_action: SpellDuration.dbc failed — $d/$o tokens off: {e:#}");
                     Default::default()
                 })
             };
             let radii = {
-                let mut chain = assets.chain.lock_recover();
-                benilla_formats::load_spell_radii(&mut chain).unwrap_or_else(|e| {
+                benilla_formats::load_spell_radii(assets.chain.as_ref()).unwrap_or_else(|e| {
                     warn!("ui_action: SpellRadius.dbc failed — $a token off: {e:#}");
                     Default::default()
                 })

@@ -161,7 +161,7 @@ fn talent_tab_schema() -> Schema {
 }
 
 /// Load both tables off the patch chain.
-pub fn load_talent_catalog(chain: &mut Chain) -> Result<TalentCatalog> {
+pub fn load_talent_catalog(chain: &Chain) -> Result<TalentCatalog> {
     let tab_bytes = chain
         .read_file(TALENT_TAB)
         .context("reading TalentTab.dbc")?;

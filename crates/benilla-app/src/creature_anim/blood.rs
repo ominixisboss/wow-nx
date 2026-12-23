@@ -8,7 +8,7 @@ use benilla_assets::coords::bevy_to_wow;
 use benilla_formats::BloodCatalog;
 
 use crate::net::NetEntity;
-use benilla_assets::{LockRecover, WorldAssets};
+use benilla_assets::WorldAssets;
 
 use super::spell_visual::FxSlot;
 use super::spell_visual::SpellVisuals;
@@ -65,10 +65,7 @@ pub(super) struct BloodTables(pub(super) BloodCatalog);
 /// Load the blood tables off the patch chain at startup.
 pub(super) fn load_blood_tables(mut commands: Commands, assets: Option<Res<WorldAssets>>) {
     let Some(assets) = assets else { return };
-    let loaded = {
-        let mut chain = assets.chain.lock_recover();
-        benilla_formats::load_blood_catalog(&mut chain)
-    };
+    let loaded = { benilla_formats::load_blood_catalog(assets.chain.as_ref()) };
     match loaded {
         Ok(cat) => {
             let (levels, rows) = cat.len();

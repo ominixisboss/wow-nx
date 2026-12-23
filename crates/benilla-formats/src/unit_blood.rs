@@ -127,7 +127,7 @@ fn unit_blood_schema() -> Schema {
 }
 
 /// Load both blood tables off the patch chain.
-pub fn load_blood_catalog(chain: &mut Chain) -> Result<BloodCatalog> {
+pub fn load_blood_catalog(chain: &Chain) -> Result<BloodCatalog> {
     let (levels, default_level) = {
         let bytes = chain
             .read_file(UNIT_BLOOD_LEVELS)

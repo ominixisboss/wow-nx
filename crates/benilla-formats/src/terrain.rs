@@ -514,7 +514,7 @@ pub fn adt_to_tile_mesh(adt_bytes: &[u8]) -> Result<TileMesh> {
 }
 
 /// Read a map's WDT from the chain and parse it (vanilla/Classic layout).
-fn read_wdt(chain: &mut Chain, map: &str) -> Result<WdtFile> {
+fn read_wdt(chain: &Chain, map: &str) -> Result<WdtFile> {
     let path = format!("World\\Maps\\{map}\\{map}.wdt");
     let bytes = chain
         .read_file(&path)
@@ -530,12 +530,7 @@ fn tile_exists(wdt: &WdtFile, x: u32, y: u32) -> bool {
 }
 
 /// The existing ADT tile at a world (x, y) on `map`, else the first one spiralling out 4 tiles.
-pub fn find_tile_near(
-    chain: &mut Chain,
-    map: &str,
-    world_x: f32,
-    world_y: f32,
-) -> Result<(u32, u32)> {
+pub fn find_tile_near(chain: &Chain, map: &str, world_x: f32, world_y: f32) -> Result<(u32, u32)> {
     let wdt = read_wdt(chain, map)?;
     let (tx, ty) = benilla_wdt::world_to_tile(world_x, world_y);
     if tile_exists(&wdt, tx, ty) {
@@ -565,7 +560,7 @@ pub struct MapTiles {
 
 impl MapTiles {
     /// Parse the map's WDT from the chain.
-    pub fn load(chain: &mut Chain, map: &str) -> Result<Self> {
+    pub fn load(chain: &Chain, map: &str) -> Result<Self> {
         let wdt = read_wdt(chain, map)?;
         Ok(Self {
             map: map.to_string(),
@@ -605,7 +600,7 @@ impl MapTiles {
 }
 
 /// Read and mesh one ADT tile from the chain.
-pub fn load_tile_mesh(chain: &mut Chain, map: &str, tile_x: u32, tile_y: u32) -> Result<TileMesh> {
+pub fn load_tile_mesh(chain: &Chain, map: &str, tile_x: u32, tile_y: u32) -> Result<TileMesh> {
     let path = format!("World\\Maps\\{map}\\{map}_{tile_x}_{tile_y}.adt");
     let bytes = chain
         .read_file(&path)
@@ -615,7 +610,7 @@ pub fn load_tile_mesh(chain: &mut Chain, map: &str, tile_x: u32, tile_y: u32) ->
 
 /// Load every existing ADT tile within `radius` tiles of the world (x, y) on `map`.
 pub fn load_tiles_around(
-    chain: &mut Chain,
+    chain: &Chain,
     map: &str,
     world_x: f32,
     world_y: f32,

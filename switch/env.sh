@@ -6,7 +6,19 @@
 # ROOT (the repo) is set by the script that sources this.
 : "${ROOT:?set ROOT to the wow-nx checkout before sourcing env.sh}"
 export RUSTUP_TOOLCHAIN=nightly-2026-07-02
-TARGET_SPEC="$ROOT/switch/hello/aarch64-nintendo-switch-newlib.json"
+# Windows (MSYS2): the tools live at /opt/devkitpro inside MSYS2 too; the sysroot and the paths handed to cargo
+# and rustc (native programs) must be Windows paths, since they cannot resolve an MSYS path.
+SYSROOT=$(rustc --print sysroot)
+SRC_ROOT="$ROOT"
+case "$(uname -s)" in
+  MINGW*|MSYS*)
+    SYSROOT=$(cygpath -u "$SYSROOT")
+    # Short (8.3) Windows path: no spaces, since the build script passes $BUILD_STD unquoted and the copied std's
+    # Cargo.toml names the libc checkout by this path.
+    SRC_ROOT=$(cygpath -ms "$ROOT")
+    ;;
+esac
+TARGET_SPEC="$SRC_ROOT/switch/hello/aarch64-nintendo-switch-newlib.json"
 A64=/opt/devkitpro/devkitA64/bin
 export CC_aarch64_nintendo_switch_newlib=$A64/aarch64-none-elf-gcc
 export AR_aarch64_nintendo_switch_newlib=$A64/aarch64-none-elf-ar
@@ -16,8 +28,8 @@ export CXXFLAGS_aarch64_nintendo_switch_newlib="-march=armv8-a+crc+crypto -fPIE 
 SRC="$ROOT/target/switch-rust-src/library"
 if [ ! -f "$SRC/.wow-nx-libc" ]; then
   rm -rf "$ROOT/target/switch-rust-src" && mkdir -p "$ROOT/target/switch-rust-src"
-  cp -r "$(rustc --print sysroot)/lib/rustlib/src/rust/library" "$ROOT/target/switch-rust-src/"
-  printf '\n# wow-nx: devkitA64 newlib types for aarch64 Horizon\nlibc = { path = "%s" }\n' "$ROOT/third_party/libc" >> "$SRC/Cargo.toml"
+  cp -r "$SYSROOT/lib/rustlib/src/rust/library" "$ROOT/target/switch-rust-src/"
+  printf '\n# wow-nx: devkitA64 newlib types for aarch64 Horizon\nlibc = { path = "%s" }\n' "$SRC_ROOT/third_party/libc" >> "$SRC/Cargo.toml"
   python3 -I - "$SRC/Cargo.lock" <<'PY'
 import re, sys
 p = sys.argv[1]; s = open(p).read()
@@ -27,7 +39,7 @@ open(p, 'w').write(s)
 PY
   touch "$SRC/.wow-nx-libc"
 fi
-export __CARGO_TESTS_ONLY_SRC_ROOT="$SRC"
+export __CARGO_TESTS_ONLY_SRC_ROOT="$SRC_ROOT/target/switch-rust-src/library"
 # getrandom 0.3/0.4 do not know aarch64 Horizon: their custom backend, defined in crates/benilla-horizon.
 # Frame pointers: Atmosphere's crash reports walk them, and without them a report stops after a few frames.
 export CARGO_TARGET_AARCH64_NINTENDO_SWITCH_NEWLIB_RUSTFLAGS='--cfg getrandom_backend="custom" -C force-frame-pointers=yes'

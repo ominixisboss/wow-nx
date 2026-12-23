@@ -23,7 +23,7 @@ use bevy::prelude::*;
 use benilla_formats::{WorldStateUiCatalog, WorldStateUiRow};
 use benilla_ui::script::WorldStateUiView;
 
-use benilla_assets::{AssetSet, LockRecover, WorldAssets};
+use benilla_assets::{AssetSet, WorldAssets};
 
 use crate::world_state::{WorldStateLane, WorldStates};
 
@@ -33,10 +33,7 @@ pub(crate) struct WorldStateUiRes(pub(crate) WorldStateUiCatalog);
 
 fn load_world_state_ui(mut commands: Commands, assets: Option<Res<WorldAssets>>) {
     let Some(assets) = assets else { return };
-    let loaded = {
-        let mut chain = assets.chain.lock_recover();
-        benilla_formats::load_world_state_ui_catalog(&mut chain)
-    };
+    let loaded = benilla_formats::load_world_state_ui_catalog(assets.chain.as_ref());
     match loaded {
         Ok(cat) => {
             info!("world-state UI: {} rows in WorldStateUI.dbc", cat.len());

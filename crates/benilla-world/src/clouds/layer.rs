@@ -17,6 +17,8 @@ use bevy::render::render_resource::{
 };
 use bevy::shader::ShaderRef;
 
+use benilla_assets::materials::label_material_pipelines;
+
 use crate::dev_state::DebugState;
 use crate::sky_order::{sky_pipeline_state, SKY_VERTEX_SHADER};
 use crate::view::WorldCamera;
@@ -52,6 +54,7 @@ impl MaterialExtension for CloudExt {
         _layout: &MeshVertexBufferLayoutRef,
         _key: MaterialExtensionKey<Self>,
     ) -> Result<(), SpecializedMeshPipelineError> {
+        label_material_pipelines(descriptor, "clouds");
         sky_pipeline_state(descriptor);
         Ok(())
     }

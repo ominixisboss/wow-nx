@@ -153,8 +153,8 @@ impl Chain {
             .with_context(|| format!("reading {name} from {}", archive.path().display()))
     }
 
-    /// The archive `name` reads from, as a cheap handle: a caller holding the chain behind a lock
-    /// looks the file up under it and reads (`Archive::open_file`) after releasing it. No I/O.
+    /// The archive `name` reads from, as a cheap handle a caller reads through
+    /// (`Archive::open_file`) without resolving the chain again. No I/O.
     pub fn archive_for(&self, name: &str) -> Result<Archive> {
         let archive = self
             .resolve(name)
@@ -169,8 +169,8 @@ impl Chain {
         Ok(archive.clone())
     }
 
-    /// `&mut` alias of [`Chain::read`] for call sites that thread a `&mut Chain`.
-    pub fn read_file(&mut self, name: &str) -> Result<Vec<u8>> {
+    /// Alias of [`Chain::read`], kept for the loaders that called it through a `&mut Chain`.
+    pub fn read_file(&self, name: &str) -> Result<Vec<u8>> {
         self.read(name)
     }
 

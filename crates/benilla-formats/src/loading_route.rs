@@ -92,7 +92,7 @@ impl LoadingScreenTaxiSplines {
 }
 
 /// Read `LoadingScreenTaxiSplines.dbc` off the patch chain.
-pub fn load_loading_screen_taxi_splines(chain: &mut Chain) -> Result<LoadingScreenTaxiSplines> {
+pub fn load_loading_screen_taxi_splines(chain: &Chain) -> Result<LoadingScreenTaxiSplines> {
     let bytes = chain
         .read_file(LOADING_SCREEN_TAXI_SPLINES)
         .context("reading LoadingScreenTaxiSplines.dbc")?;

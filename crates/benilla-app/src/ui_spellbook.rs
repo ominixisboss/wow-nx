@@ -22,7 +22,7 @@ use benilla_ui::script::{SpellSlotView, SpellTabName, SpellTabView};
 
 use crate::field_watch::{FieldNotice, NoticeLane};
 use crate::ui_action::Spells;
-use benilla_assets::{AssetSet, LockRecover, WorldAssets};
+use benilla_assets::{AssetSet, WorldAssets};
 
 mod live;
 pub(crate) use live::BookLive;
@@ -50,10 +50,7 @@ impl Plugin for UiSpellbookPlugin {
 
 fn load_skill_lines(mut commands: Commands, assets: Option<Res<WorldAssets>>) {
     let Some(assets) = assets else { return };
-    let loaded = {
-        let mut chain = assets.chain.lock_recover();
-        benilla_formats::load_skill_line_catalog(&mut chain)
-    };
+    let loaded = benilla_formats::load_skill_line_catalog(assets.chain.as_ref());
     match loaded {
         Ok(catalog) => {
             info!(

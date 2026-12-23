@@ -33,7 +33,7 @@ fn undercity_144_mogp_survives_its_one_byte_overrun() {
 #[test]
 fn every_wmo_in_the_corpus_yields_its_loader_chunk() {
     let data = benilla_formats::wow_data_or_skip!();
-    let mut reader = Chain::open(&data).expect("open vanilla patch chain");
+    let reader = Chain::open(&data).expect("open vanilla patch chain");
     let mut paths: Vec<String> = reader
         .list()
         .expect("list the patch chain")

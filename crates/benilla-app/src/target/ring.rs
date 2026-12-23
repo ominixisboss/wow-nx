@@ -9,7 +9,7 @@ use benilla_protocol::EntityKind;
 use bevy::prelude::*;
 
 use crate::net::{Guid, NetEntity, ObjectStore};
-use benilla_assets::{LockRecover, WorldAssets};
+use benilla_assets::WorldAssets;
 use benilla_world::decal::{DecalFrame, WorldDecal};
 use benilla_world::particles::buffer::EffectVertex;
 
@@ -217,8 +217,8 @@ pub(super) fn load_factions(mut commands: Commands, world_assets: Option<Res<Wor
     let Some(world_assets) = world_assets else {
         return;
     };
-    let mut chain = world_assets.chain.lock_recover();
-    match load_faction_catalog(&mut chain) {
+    let chain = world_assets.chain.as_ref();
+    match load_faction_catalog(chain) {
         Ok(catalog) => {
             info!("faction catalog: {} template rows", catalog.len());
             commands.insert_resource(Factions(std::sync::Arc::new(catalog)));

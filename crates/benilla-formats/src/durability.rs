@@ -102,7 +102,7 @@ fn qualities_schema() -> Schema {
 }
 
 /// Load both durability tables off the patch chain.
-pub fn load_durability_tables(chain: &mut Chain) -> Result<DurabilityTables> {
+pub fn load_durability_tables(chain: &Chain) -> Result<DurabilityTables> {
     let bytes = chain
         .read_file(DURABILITY_COSTS)
         .with_context(|| format!("reading {DURABILITY_COSTS}"))?;

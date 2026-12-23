@@ -490,7 +490,7 @@ fn spell_schema() -> Schema {
 }
 
 /// Load the joined spell display catalog off the patch chain.
-pub fn load_spell_catalog(chain: &mut Chain) -> Result<SpellCatalog> {
+pub fn load_spell_catalog(chain: &Chain) -> Result<SpellCatalog> {
     let icons = crate::dbc::load_spell_icon_map(chain)?;
     let dispel_types = load_spell_dispel_types(chain)?;
     // Categories whose `SpellCategory.dbc` flags carry `0x2` match every cooldown query

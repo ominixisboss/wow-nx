@@ -13,7 +13,7 @@ const PLANTED_Z: f32 = -9.124369;
 #[test]
 fn the_duel_flag_idle_resolves_to_stand_and_sits_planted() {
     let data = benilla_formats::wow_data_or_skip!();
-    let mut chain = open_chain(&data).expect("open vanilla patch chain");
+    let chain = open_chain(&data).expect("open vanilla patch chain");
     let bytes = chain
         .read_file(DUEL_FLAG)
         .expect("DuelingFlag.m2 in the chain");

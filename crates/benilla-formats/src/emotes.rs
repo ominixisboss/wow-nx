@@ -152,7 +152,7 @@ fn schema(name: &str, n: usize, strings: &[usize]) -> Schema {
 }
 
 /// Read the three tables off the patch chain.
-pub fn load_emote_sound_catalog(chain: &mut Chain) -> Result<EmoteSoundCatalog> {
+pub fn load_emote_sound_catalog(chain: &Chain) -> Result<EmoteSoundCatalog> {
     let bytes = chain
         .read_file("DBFilesClient\\EmotesText.dbc")
         .context("reading EmotesText.dbc")?;

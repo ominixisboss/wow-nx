@@ -42,7 +42,7 @@ fn schema() -> Schema {
 }
 
 /// Load `BankBagSlotPrices.dbc` from the patch chain.
-pub fn load_bank_bag_slot_prices(chain: &mut Chain) -> Result<BankBagSlotPrices> {
+pub fn load_bank_bag_slot_prices(chain: &Chain) -> Result<BankBagSlotPrices> {
     let bytes = chain
         .read_file(BANK_BAG_SLOT_PRICES)
         .with_context(|| format!("reading {BANK_BAG_SLOT_PRICES}"))?;

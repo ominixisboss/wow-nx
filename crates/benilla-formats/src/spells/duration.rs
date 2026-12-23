@@ -81,7 +81,7 @@ const SPELL_DURATION: &str = "DBFilesClient\\SpellDuration.dbc";
 const SPELL_DURATION_FIELDS: usize = 4;
 
 /// Load `SpellDuration.dbc` off the patch chain.
-pub fn load_spell_durations(chain: &mut Chain) -> Result<SpellDurationCatalog> {
+pub fn load_spell_durations(chain: &Chain) -> Result<SpellDurationCatalog> {
     let bytes = chain
         .read_file(SPELL_DURATION)
         .context("reading SpellDuration.dbc")?;

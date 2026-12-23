@@ -18,7 +18,7 @@ const LID_BONE: u16 = 8;
 #[test]
 fn the_crate_lid_transition_is_bounded_by_the_window_not_the_loop_bit() {
     let data = benilla_formats::wow_data_or_skip!();
-    let mut chain = open_chain(&data).expect("open vanilla patch chain");
+    let chain = open_chain(&data).expect("open vanilla patch chain");
     let bytes = chain
         .read_file(CRATE)
         .expect("the crate M2 is in the chain");

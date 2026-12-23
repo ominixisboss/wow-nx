@@ -74,7 +74,7 @@ fn auction_house_schema() -> Schema {
 }
 
 /// Load `AuctionHouse.dbc` from the patch chain.
-pub fn load_auction_houses(chain: &mut Chain) -> Result<AuctionHouseCatalog> {
+pub fn load_auction_houses(chain: &Chain) -> Result<AuctionHouseCatalog> {
     let bytes = chain
         .read_file(AUCTION_HOUSE)
         .with_context(|| format!("reading {AUCTION_HOUSE}"))?;

@@ -6,7 +6,7 @@ use benilla_formats::{open_chain, Chain};
 fn reads_spell_dbc_from_vanilla_chain() {
     let data = benilla_formats::wow_data_or_skip!();
 
-    let mut chain = open_chain(&data).expect("open vanilla patch chain");
+    let chain = open_chain(&data).expect("open vanilla patch chain");
 
     // Spell.dbc lives in patch.MPQ; reading by name must resolve through the chain.
     let bytes = chain
@@ -171,7 +171,7 @@ fn suppresses_white1_invisible_trap_placeholder() {
 fn decodes_a_blp_icon_to_png() {
     let data = benilla_formats::wow_data_or_skip!();
 
-    let mut chain = open_chain(&data).expect("open vanilla patch chain");
+    let chain = open_chain(&data).expect("open vanilla patch chain");
     let bytes = chain
         .read_file("Interface/Icons/Spell_Holy_ArcaneIntellect.blp")
         .expect("read spell icon BLP");
@@ -190,7 +190,7 @@ fn decodes_a_blp_icon_to_png() {
 fn dumps_taxinodes_to_csv() {
     let data = benilla_formats::wow_data_or_skip!();
 
-    let mut chain = open_chain(&data).expect("open vanilla patch chain");
+    let chain = open_chain(&data).expect("open vanilla patch chain");
     let bytes = chain
         .read_file("DBFilesClient/TaxiNodes.dbc")
         .expect("read TaxiNodes.dbc");
@@ -1215,7 +1215,7 @@ fn tombstoned_paths_never_fall_through_to_the_base_copy() {
 #[test]
 fn reads_the_skybox_and_its_per_group_gate() {
     let data = benilla_formats::wow_data_or_skip!();
-    let mut chain = open_chain(&data).expect("open vanilla patch chain");
+    let chain = open_chain(&data).expect("open vanilla patch chain");
 
     let city = chain
         .read_file("World\\wmo\\Dungeon\\LD_Stratholme\\Stratholme_B.wmo")
@@ -1385,7 +1385,7 @@ fn install_tiles_read_through_mhdr_and_mcin_as_the_size_walk_read_them() {
     use benilla_bytes::{chunks, ByteExt};
 
     let data = benilla_formats::wow_data_or_skip!();
-    let mut chain = open_chain(&data).expect("open vanilla patch chain");
+    let chain = open_chain(&data).expect("open vanilla patch chain");
     for path in [
         "World\\Maps\\Azeroth\\Azeroth_32_48.adt",
         "World\\Maps\\Kalimdor\\Kalimdor_31_32.adt",

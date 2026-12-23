@@ -114,7 +114,7 @@ struct CacheStats {
 
 /// The stores a font path can come from: the loose files, then the patch chain.
 struct FontSource {
-    chain: Arc<Mutex<benilla_formats::Chain>>,
+    chain: Arc<benilla_formats::Chain>,
     /// The install's index and `ui_script::addons::root()`, whose folder is `None` under
     /// `$WOW_CAPTURE`, which keeps a capture hermetic.
     loose: benilla_assets::LooseFiles,
@@ -781,7 +781,7 @@ pub(super) fn test_engine(dpi: f32) -> Option<TextEngine> {
         path_to_face,
         // The same chain the four client faces were just read from, so a test can ask for a fifth.
         source: Some(FontSource {
-            chain: Arc::new(Mutex::new(chain)),
+            chain: Arc::new(chain),
             loose: benilla_assets::LooseFiles::default(),
         }),
         missing_fonts: HashSet::new(),
@@ -1158,7 +1158,6 @@ mod differential_tests {
 #[cfg(test)]
 mod ppem_tests {
     use super::*;
-    use benilla_assets::LockRecover;
 
     fn engine_or_skip() -> Option<TextEngine> {
         match test_engine(1.0) {
@@ -1340,8 +1339,10 @@ mod ppem_tests {
         };
         let mut bytes = {
             let source = e.source.as_ref().expect("the test engine carries a chain");
-            let chain = source.chain.lock_recover();
-            chain.read(TEST_FACES[2]).expect("MORPHEUS is in the chain")
+            source
+                .chain
+                .read(TEST_FACES[2])
+                .expect("MORPHEUS is in the chain")
         };
         assert!(
             set_weight_class(&mut bytes, 700),
@@ -1378,8 +1379,10 @@ mod ppem_tests {
         };
         let bytes = {
             let source = e.source.as_ref().expect("the test engine carries a chain");
-            let chain = source.chain.lock_recover();
-            chain.read(TEST_FACES[2]).expect("MORPHEUS is in the chain")
+            source
+                .chain
+                .read(TEST_FACES[2])
+                .expect("MORPHEUS is in the chain")
         };
         let install =
             std::env::temp_dir().join(format!("benilla-install-font-{}", std::process::id()));
@@ -1407,8 +1410,10 @@ mod ppem_tests {
         };
         let bytes = {
             let source = e.source.as_ref().expect("the test engine carries a chain");
-            let chain = source.chain.lock_recover();
-            chain.read(TEST_FACES[2]).expect("MORPHEUS is in the chain")
+            source
+                .chain
+                .read(TEST_FACES[2])
+                .expect("MORPHEUS is in the chain")
         };
         let install =
             std::env::temp_dir().join(format!("benilla-install-late-font-{}", std::process::id()));
@@ -1446,8 +1451,10 @@ mod ppem_tests {
         };
         let bytes = {
             let source = e.source.as_ref().expect("the test engine carries a chain");
-            let chain = source.chain.lock_recover();
-            chain.read(TEST_FACES[2]).expect("MORPHEUS is in the chain")
+            source
+                .chain
+                .read(TEST_FACES[2])
+                .expect("MORPHEUS is in the chain")
         };
         let root = std::env::temp_dir().join(format!("benilla-addon-font-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
@@ -1487,8 +1494,10 @@ mod ppem_tests {
         };
         let bytes = {
             let source = e.source.as_ref().expect("the test engine carries a chain");
-            let chain = source.chain.lock_recover();
-            chain.read(TEST_FACES[2]).expect("MORPHEUS is in the chain")
+            source
+                .chain
+                .read(TEST_FACES[2])
+                .expect("MORPHEUS is in the chain")
         };
         let root =
             std::env::temp_dir().join(format!("benilla-addon-outline-{}", std::process::id()));

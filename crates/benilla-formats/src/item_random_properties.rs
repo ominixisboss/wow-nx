@@ -85,7 +85,7 @@ pub(crate) fn item_random_properties_schema() -> Schema {
 
 /// Load `ItemRandomProperties.dbc` off the patch chain, dropping a row with no suffix, the
 /// formatter's plain-name exit.
-pub fn load_random_property_catalog(chain: &mut Chain) -> Result<RandomPropertyCatalog> {
+pub fn load_random_property_catalog(chain: &Chain) -> Result<RandomPropertyCatalog> {
     let bytes = chain
         .read_file(ITEM_RANDOM_PROPERTIES)
         .with_context(|| format!("reading {ITEM_RANDOM_PROPERTIES}"))?;

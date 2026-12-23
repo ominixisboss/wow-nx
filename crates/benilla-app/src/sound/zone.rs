@@ -21,8 +21,6 @@
 //! The bed is a looping stream read from the archive as it plays (`0x7a54d0`), opened on the IO
 //! pool so the frame that changes it reads and decodes nothing.
 
-use std::sync::Mutex;
-
 use anyhow::Context;
 use bevy::prelude::*;
 use bevy::tasks::futures_lite::future;
@@ -33,7 +31,7 @@ use kira::sound::FromFileError;
 use benilla_formats::{AreaSoundCatalog, Chain};
 
 use crate::net::{ServerSoundKind, ServerSoundMessage};
-use benilla_assets::{AssetSet, LockRecover, WorldAssets};
+use benilla_assets::{AssetSet, WorldAssets};
 use benilla_world::lighting::GameClock;
 use benilla_world::schedule::WorldStage;
 
@@ -253,10 +251,7 @@ impl ZoneAudio {
 /// Startup: load the zone-audio and exploration-sound catalogs.
 fn load_area_sounds(mut commands: Commands, assets: Option<Res<WorldAssets>>) {
     let Some(assets) = assets else { return };
-    let loaded = {
-        let mut chain = assets.chain.lock_recover();
-        benilla_formats::load_area_sound_catalog(&mut chain)
-    };
+    let loaded = { benilla_formats::load_area_sound_catalog(assets.chain.as_ref()) };
     match loaded {
         Ok(cat) => {
             info!("sound: {} areas in the zone-audio catalog", cat.len());
@@ -264,10 +259,7 @@ fn load_area_sounds(mut commands: Commands, assets: Option<Res<WorldAssets>>) {
         }
         Err(e) => warn!("sound: zone-audio catalog failed to load: {e:#}"),
     }
-    let loaded = {
-        let mut chain = assets.chain.lock_recover();
-        benilla_formats::load_exploration_sound_catalog(&mut chain)
-    };
+    let loaded = { benilla_formats::load_exploration_sound_catalog(assets.chain.as_ref()) };
     match loaded {
         Ok(cat) => {
             info!(
@@ -876,9 +868,10 @@ fn poll_bed_open(zone: &mut ZoneAudio) -> Option<OpenedBed> {
 /// Open `path` as a looping ambience stream, read from its archive a sector at a time as it
 /// plays: the reference opens a bed with `FSOUND_Stream_Open` in mode `0x82002`, its `0x2` the
 /// loop bit, and loop count −1 (`0x458900` → `0x7a5620` → `0x7a54d0`, `0x7a5592`), reading
-/// through its MPQ file callbacks. The chain's lock covers the archive lookup alone.
-fn open_bed(chain: &Mutex<Chain>, path: &str) -> anyhow::Result<StreamingSoundData<FromFileError>> {
-    let archive = chain.lock_recover().archive_for(path)?;
+/// through its MPQ file callbacks. `Chain` reads are lock-free, so the IO thread reads the shared
+/// chain directly.
+fn open_bed(chain: &Chain, path: &str) -> anyhow::Result<StreamingSoundData<FromFileError>> {
+    let archive = chain.archive_for(path)?;
     let file = archive
         .open_file(path)
         .with_context(|| format!("opening {path} in {}", archive.path().display()))?;
@@ -1923,9 +1916,7 @@ mod tests {
         use kira::backend::mock::{MockBackend, MockBackendSettings};
         use kira::{AudioManager, AudioManagerSettings};
         let data = benilla_formats::wow_data_or_skip!();
-        let chain = Arc::new(Mutex::new(
-            benilla_formats::open_chain(&data).expect("chain"),
-        ));
+        let chain = Arc::new(benilla_formats::open_chain(&data).expect("chain"));
         io_pool();
         let mut manager = AudioManager::<MockBackend>::new(AudioManagerSettings {
             backend_settings: MockBackendSettings {
@@ -1935,8 +1926,6 @@ mod tests {
         })
         .expect("mock backend");
         let beds: Vec<String> = chain
-            .lock()
-            .unwrap()
             .list()
             .expect("listing")
             .into_iter()
@@ -1981,7 +1970,7 @@ mod tests {
 
             // Before: the whole bed read and decoded on the caller.
             let t = Instant::now();
-            let bytes = chain.lock().unwrap().read(path).expect("reads");
+            let bytes = chain.read(path).expect("reads");
             let read = ms(t);
             let t = Instant::now();
             let _bed = mixer::sfx_from_bytes(bytes)

@@ -42,7 +42,7 @@ fn schema(name: &str, strings: usize, ints: usize) -> Schema {
 }
 
 /// Load the three tables from the patch chain.
-pub fn load_gm_survey(chain: &mut Chain) -> Result<GmSurvey> {
+pub fn load_gm_survey(chain: &Chain) -> Result<GmSurvey> {
     let locale = chain.locale();
     let current = chain
         .read_file(CURRENT)

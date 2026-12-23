@@ -7,7 +7,7 @@ use benilla_protocol::messages::{
     channel_notice, ChannelNoticeTail, ChatMessage, MACRO_EXPANDED_TYPES,
 };
 
-use benilla_assets::{LockRecover, WorldAssets};
+use benilla_assets::WorldAssets;
 use benilla_formats::{EmoteLine, EmoteTextCatalog};
 
 use crate::names::NameCache;
@@ -31,10 +31,7 @@ pub(crate) struct EmoteTexts(pub(crate) EmoteTextCatalog);
 /// Load `EmotesText.dbc` with `EmotesTextData.dbc`; before `AssetSet::Open` it loads nothing.
 pub(super) fn load_emote_texts(mut commands: Commands, assets: Option<Res<WorldAssets>>) {
     let Some(assets) = assets else { return };
-    let loaded = {
-        let mut chain = assets.chain.lock_recover();
-        benilla_formats::load_emote_text_catalog(&mut chain)
-    };
+    let loaded = benilla_formats::load_emote_text_catalog(assets.chain.as_ref());
     match loaded {
         Ok(cat) => {
             info!("chat: {} emote sentence tables", cat.len());
@@ -1361,7 +1358,7 @@ fn deliver_hosted(
     let flag = set.p0().channels.defense_channel;
     let dropping = deliver_before(script, &mut set.p0().channels, event);
     defense_flip(script, set, flag);
-    crate::script_calls::lent(script, set.p1().as_mut(), |script| {
+    crate::script_calls::lent(script, set.p1_valid().as_mut(), |script| {
         route(script, windows, event)
     });
     let flag = set.p0().channels.defense_channel;
@@ -1381,7 +1378,7 @@ fn defense_flip(script: &mut benilla_ui::script::UiScript, set: &mut SlotsAndHos
         return;
     };
     let scoped = states.scope().is_some();
-    crate::script_calls::lent(script, set.p1().as_mut(), |script| {
+    crate::script_calls::lent(script, set.p1_valid().as_mut(), |script| {
         if scoped {
             script.fire_event("UPDATE_WORLD_STATES", Vec::new());
         }
@@ -1733,7 +1730,7 @@ fn fire_one(
         let slots = set.p0();
         (*slots.filters, *slots.bubbles)
     };
-    crate::script_calls::lent(script, set.p1().as_mut(), |script| {
+    crate::script_calls::lent(script, set.p1_valid().as_mut(), |script| {
         match item {
             Pending::UnitCombat(ev) => {
                 crate::ui_unit::fire_unit_combat(script, &ev);

@@ -25,6 +25,7 @@
 //! handle, which [`quad_batch`] groups for and `script::layer_batch` reproduces as far as it can.
 
 use crate::widget::{FrameHandle, KindState, RegionHandle, RegionKind, WidgetArena};
+use rustc_hash::FxHashSet;
 
 // ── Strata: the top-level draw buckets ───────────────────────────────────────────────────────
 
@@ -566,7 +567,7 @@ struct Nest<'a> {
     ordinal: u64,
     /// The frames on the current path: a scroll child that is its own ScrollFrame's ancestor
     /// would otherwise recurse forever.
-    path: std::collections::HashSet<FrameHandle>,
+    path: FxHashSet<FrameHandle>,
 }
 
 impl Nest<'_> {
@@ -581,7 +582,7 @@ impl Nest<'_> {
         fh: FrameHandle,
         scope: FrameHandle,
         draw: bool,
-        drawn: &mut std::collections::HashSet<FrameHandle>,
+        drawn: &mut FxHashSet<FrameHandle>,
         out: &mut Vec<DrawEntry>,
     ) {
         let arena = self.arena;
@@ -613,7 +614,7 @@ impl Nest<'_> {
 /// Every [`DrawEntry`] of the draw list: the flat pass in arena order, each ScrollFrame's
 /// subtree after it. Only frames under a ScrollFrame enter `drawn`.
 fn walk(arena: &WidgetArena, out: &mut Vec<DrawEntry>) {
-    let mut drawn = std::collections::HashSet::new();
+    let mut drawn = FxHashSet::default();
     for (fh, frame) in arena.iter_frames() {
         // The flat pass skips a scroll child's subtree (`0x7659df`).
         if !frame.effective_visible || frame.scroll_member {
@@ -630,7 +631,7 @@ fn walk(arena: &WidgetArena, out: &mut Vec<DrawEntry>) {
                 arena,
                 slot: term.frame().callback(DrawLayer::Highlight),
                 ordinal: 0,
-                path: std::collections::HashSet::new(),
+                path: Default::default(),
             };
             nest.frame(child, fh, true, &mut drawn, out);
         }

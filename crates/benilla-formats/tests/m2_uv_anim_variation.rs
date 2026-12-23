@@ -11,7 +11,7 @@ const BUBBLE: &str =
 #[test]
 fn the_lava_bubble_keys_its_whole_uv_flipbook_in_variation_one() {
     let data = benilla_formats::wow_data_or_skip!();
-    let mut chain = open_chain(&data).expect("open vanilla patch chain");
+    let chain = open_chain(&data).expect("open vanilla patch chain");
     let bytes = chain
         .read_file(BUBBLE)
         .expect("the bubble M2 is in the chain");

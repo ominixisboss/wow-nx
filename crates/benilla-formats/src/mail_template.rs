@@ -18,7 +18,7 @@ const MAIL_TEMPLATE_FIELDS: usize = 10;
 
 /// Load `MailTemplate.dbc`'s bodies by id, in the locale's column. A row whose body the file
 /// leaves blank answers `""`, as the reference's row holds a pointer to an empty string.
-pub fn load_mail_templates(chain: &mut Chain) -> Result<HashMap<u32, String>> {
+pub fn load_mail_templates(chain: &Chain) -> Result<HashMap<u32, String>> {
     let bytes = chain
         .read_file(MAIL_TEMPLATE)
         .context("reading MailTemplate.dbc")?;

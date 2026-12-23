@@ -63,7 +63,7 @@ fn schema() -> Schema {
 }
 
 /// Read `WeaponImpactSounds.dbc` off the patch chain.
-pub fn load_weapon_impact_catalog(chain: &mut Chain) -> Result<WeaponImpactCatalog> {
+pub fn load_weapon_impact_catalog(chain: &Chain) -> Result<WeaponImpactCatalog> {
     let bytes = chain
         .read_file("DBFilesClient\\WeaponImpactSounds.dbc")
         .context("reading WeaponImpactSounds.dbc")?;

@@ -53,7 +53,7 @@ fn schema() -> Schema {
 }
 
 /// Load `CreatureSpellData.dbc` from the patch chain.
-pub fn load_creature_spell_data(chain: &mut Chain) -> Result<CreatureSpellData> {
+pub fn load_creature_spell_data(chain: &Chain) -> Result<CreatureSpellData> {
     let bytes = chain
         .read_file(CREATURE_SPELL_DATA)
         .with_context(|| format!("reading {CREATURE_SPELL_DATA}"))?;

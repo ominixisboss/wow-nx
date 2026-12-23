@@ -82,7 +82,7 @@ pub(crate) fn loc_str_raw(
 }
 
 /// `SpellIcon.dbc`: id → extensionless texture path (`Interface\Icons\…`).
-pub(crate) fn load_spell_icon_map(chain: &mut Chain) -> Result<HashMap<u32, String>> {
+pub(crate) fn load_spell_icon_map(chain: &Chain) -> Result<HashMap<u32, String>> {
     let bytes = chain
         .read_file("DBFilesClient\\SpellIcon.dbc")
         .context("reading SpellIcon.dbc")?;
@@ -116,7 +116,7 @@ pub(crate) fn id_name_schema(what: &str, name_col: usize, cols: usize) -> Schema
 /// Read an id → localized name DBC into a map, the name block's first column at `name_col`, read at
 /// the chain's locale; a row whose name is empty is skipped (a hole, not a name).
 pub(crate) fn load_id_name_table(
-    chain: &mut Chain,
+    chain: &Chain,
     file: &str,
     name_col: usize,
     cols: usize,
@@ -147,7 +147,7 @@ mod tests {
     #[test]
     fn only_the_two_byte_packed_tables_are_refused_a_four_byte_schema() {
         let data = crate::wow_data_or_skip!();
-        let mut chain = crate::open_chain(&data).expect("open chain");
+        let chain = crate::open_chain(&data).expect("open chain");
         let mut packed = Vec::new();
         let mut checked = 0usize;
         let tables: std::collections::BTreeSet<String> = chain
@@ -265,7 +265,7 @@ mod tests {
             .expect("open chain")
             .with_locale(other);
 
-        let names = |chain: &mut Chain| {
+        let names = |chain: &Chain| {
             crate::load_languages(chain)
                 .expect("Languages.dbc")
                 .names()

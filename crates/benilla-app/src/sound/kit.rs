@@ -16,7 +16,7 @@ use kira::sound::PlaybackState;
 
 use benilla_formats::{sound_kit_flags, SoundKitCatalog};
 
-use benilla_assets::{AssetSet, LockRecover, WorldAssets};
+use benilla_assets::{AssetSet, WorldAssets};
 use benilla_world::dev_state::DebugState;
 
 use super::math;
@@ -903,10 +903,7 @@ pub(crate) static DECODES: std::sync::atomic::AtomicU32 = std::sync::atomic::Ato
 /// site tolerates that.
 pub(super) fn load_sound_kits(mut commands: Commands, assets: Option<Res<WorldAssets>>) {
     let Some(assets) = assets else { return };
-    let loaded = {
-        let mut chain = assets.chain.lock_recover();
-        benilla_formats::load_sound_kit_catalog(&mut chain)
-    };
+    let loaded = benilla_formats::load_sound_kit_catalog(assets.chain.as_ref());
     match loaded {
         Ok(catalog) => {
             info!("sound: {} kits loaded", catalog.len());

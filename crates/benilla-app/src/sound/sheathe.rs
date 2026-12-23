@@ -17,7 +17,7 @@ use benilla_formats::SheatheSoundCatalog;
 
 use crate::creature_anim::{SheathSwapMessage, Wielded};
 use crate::net::NetEntity;
-use benilla_assets::{AssetSet, LockRecover, WorldAssets};
+use benilla_assets::{AssetSet, WorldAssets};
 use benilla_world::schedule::WorldStage;
 
 use super::kit::{play_kit, KitRef, SoundCategory, SoundKits};
@@ -28,10 +28,7 @@ struct SheatheSounds(SheatheSoundCatalog);
 
 fn load_sheathe_sounds(mut commands: Commands, assets: Option<Res<WorldAssets>>) {
     let Some(assets) = assets else { return };
-    let loaded = {
-        let mut chain = assets.chain.lock_recover();
-        benilla_formats::load_sheathe_sound_catalog(&mut chain)
-    };
+    let loaded = benilla_formats::load_sheathe_sound_catalog(assets.chain.as_ref());
     match loaded {
         Ok(cat) => {
             info!("sound: {} sheathe sound rows", cat.len());

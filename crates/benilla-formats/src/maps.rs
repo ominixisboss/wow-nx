@@ -203,7 +203,7 @@ fn map_schema() -> Schema {
 }
 
 /// Read Map.dbc off the patch chain into a [`MapCatalog`].
-pub fn load_map_catalog(chain: &mut Chain) -> Result<MapCatalog> {
+pub fn load_map_catalog(chain: &Chain) -> Result<MapCatalog> {
     let bytes = chain
         .read_file(MAP)
         .with_context(|| format!("reading {MAP}"))?;
@@ -320,7 +320,7 @@ mod tests {
         assert_eq!(catalog.area_table_id(0), Some(0), "Eastern Kingdoms");
         assert_eq!(catalog.area_table_id(1), Some(0), "Kalimdor");
         assert_eq!(catalog.area_table_id(9999), None);
-        let mut flag = |map: u32| {
+        let flag = |map: u32| {
             let dir = catalog.directory(map).expect("row").to_string();
             let bytes = chain
                 .read_file(&format!("World\\Maps\\{dir}\\{dir}.wdt"))

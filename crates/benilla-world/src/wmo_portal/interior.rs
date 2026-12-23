@@ -21,11 +21,7 @@ pub(super) fn load_wmo_areas(
     assets: Option<Res<benilla_assets::WorldAssets>>,
 ) {
     let Some(assets) = assets else { return };
-    let loaded = {
-        use benilla_assets::LockRecover;
-        let mut chain = assets.chain.lock_recover();
-        benilla_formats::load_wmo_area_catalog(&mut chain)
-    };
+    let loaded = benilla_formats::load_wmo_area_catalog(assets.chain.as_ref());
     match loaded {
         Ok(cat) => {
             info!("wmo: {} WMO area rows", cat.len());

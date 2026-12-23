@@ -34,7 +34,7 @@ use crate::creature_anim::{
 use crate::entities::Creatures;
 use crate::net::{Embodied, NetEntity, ObjectStore, Spline};
 use crate::player::ViewSubject;
-use benilla_assets::{AssetSet, LockRecover, WorldAssets};
+use benilla_assets::{AssetSet, WorldAssets};
 use benilla_protocol::EntityKind;
 use benilla_world::schedule::WorldStage;
 use benilla_world::view::WorldCamera;
@@ -177,10 +177,7 @@ impl Plugin for CameraShakePlugin {
 /// Read `CameraShakes.dbc` into its catalog resource.
 fn load_shakes(mut commands: Commands, assets: Option<Res<WorldAssets>>) {
     let Some(assets) = assets else { return };
-    let table = {
-        let mut chain = assets.chain.lock_recover();
-        benilla_formats::load_camera_shakes(&mut chain)
-    };
+    let table = { benilla_formats::load_camera_shakes(assets.chain.as_ref()) };
     match table {
         Ok(t) => {
             debug!("camera_shake: {} presets", t.len());

@@ -26,9 +26,9 @@ pub use images::*;
 /// and submeshes sharing a texture and blend share a material that Bevy batches.
 #[derive(Resource)]
 pub struct WorldAssets {
-    /// The one open patch chain. The `Mutex` is `Send + Sync` glue for the streaming loaders'
-    /// `&mut Chain`, not a read serializer: `Chain` reads are `&self` on a fresh OS handle.
-    pub chain: Arc<Mutex<Chain>>,
+    /// The one open patch chain. `Chain` reads are `&self`, lock-free, on a fresh OS handle, so
+    /// the startup loaders and the streaming readers share it without a lock.
+    pub chain: Arc<Chain>,
     /// Decoded GPU textures by `(normalized path, wrap_u, wrap_v)`: one BLP can be sampled both
     /// ways (tiled on a wall, clamped on a cutout card), and the address mode lives on the sampler.
     pub textures: SpatialCache<(String, bool, bool), Handle<Image>>,
@@ -90,11 +90,7 @@ pub fn sprite_candidates(path: &str) -> [String; 2] {
 /// `[tex+0x148]`; `0x770720`, `0x770790`) for a region with no authored size, one texel per
 /// FrameXML unit. Decoded, so layout gets the size the screen shows, and read by an
 /// interface texture's open ([`LooseOpen::Index`]).
-pub fn sprite_dimensions(
-    chain: &Mutex<Chain>,
-    loose: &LooseFiles,
-    path: &str,
-) -> Option<(u32, u32)> {
+pub fn sprite_dimensions(chain: &Chain, loose: &LooseFiles, path: &str) -> Option<(u32, u32)> {
     decode_texture(chain, loose, path, LooseOpen::Index).map(|(w, h, _)| (w, h))
 }
 
@@ -103,7 +99,7 @@ pub fn sprite_dimensions(
 /// warns, once per key since every cache stores its misses: a missing sprite draws nothing, and
 /// nothing else says why.
 fn decode_sprite(
-    chain: &Mutex<Chain>,
+    chain: &Chain,
     loose: &LooseFiles,
     path: &str,
     open: LooseOpen,
@@ -115,7 +111,7 @@ fn decode_sprite(
 /// makes a texture is the texture, whether or not its pixels decode
 /// ([`OnRefusal::WhiteDefault`]).
 fn decode_texture(
-    chain: &Mutex<Chain>,
+    chain: &Chain,
     loose: &LooseFiles,
     path: &str,
     open: LooseOpen,
@@ -141,7 +137,7 @@ enum OnRefusal {
 }
 
 fn decode_sprite_as(
-    chain: &Mutex<Chain>,
+    chain: &Chain,
     loose: &LooseFiles,
     path: &str,
     open: LooseOpen,
@@ -149,9 +145,8 @@ fn decode_sprite_as(
 ) -> Option<(u32, u32, Vec<u8>)> {
     let open = loose_open_for(path, open);
     let candidates = sprite_candidates(path);
-    // Asked before the chain's lock, so an index build never stalls an archive reader.
+    // Asked before the chain is read, so an index build never delays an archive read.
     let hits: Vec<Option<LooseFile>> = candidates.iter().map(|c| loose.find(c, open)).collect();
-    let mut chain = chain.lock_recover();
     for (candidate, hit) in candidates.iter().zip(&hits) {
         // A loose file answers the candidate whether or not it decodes ([`read_loose_or_chain`]).
         let bytes = match hit {
@@ -209,7 +204,7 @@ fn loose_open_for(path: &str, open: LooseOpen) -> LooseOpen {
 /// for the probes that answer `SetTexture`'s 1|nil before anything decodes: a candidate that opens
 /// and, if it is a TGA, whose header passes the size gate ([`makes_texture`]). A fresh
 /// [`SpriteProbe`] answers it, reading a TGA each time; a host asked per frame keeps one.
-pub fn sprite_found(chain: &Mutex<Chain>, loose: &LooseFiles, path: &str) -> bool {
+pub fn sprite_found(chain: &Chain, loose: &LooseFiles, path: &str) -> bool {
     SpriteProbe::default().found(chain, loose, path)
 }
 
@@ -228,13 +223,13 @@ pub struct SpriteProbe {
 
 impl SpriteProbe {
     /// See [`sprite_found`].
-    pub fn found(&self, chain: &Mutex<Chain>, loose: &LooseFiles, path: &str) -> bool {
+    pub fn found(&self, chain: &Chain, loose: &LooseFiles, path: &str) -> bool {
         let open = loose_open_for(path, LooseOpen::Index);
         let candidates = sprite_candidates(path);
-        // The loose files first, outside the chain's lock.
+        // The loose files first.
         let hits: Vec<Option<LooseFile>> = candidates.iter().map(|c| loose.find(c, open)).collect();
         candidates.iter().zip(hits).any(|(candidate, hit)| {
-            let opens = hit.is_some() || chain.lock_recover().contains(candidate);
+            let opens = hit.is_some() || chain.contains(candidate);
             if !opens || !is_tga_name(candidate) {
                 return opens;
             }
@@ -244,7 +239,7 @@ impl SpriteProbe {
             };
             self.gate(&key, candidate, || match hit {
                 Some(file) => file.read_prefix(TGA_GATE_PREFIX),
-                None => chain.lock_recover().read_file(candidate).ok(),
+                None => chain.read_file(candidate).ok(),
             })
         })
     }
@@ -359,7 +354,7 @@ fn decode_by_name(candidate: &str, bytes: &[u8]) -> anyhow::Result<(u32, u32, Ve
 /// decode is the white or green default ([`decode_texture`]), and `None` only a name that does
 /// not resolve.
 fn mask_rgba(
-    chain: &Mutex<Chain>,
+    chain: &Chain,
     loose: &LooseFiles,
     path: &str,
     open: LooseOpen,
@@ -370,7 +365,7 @@ fn mask_rgba(
 /// One BLP file decoded, read with the loose flag ([`LooseOpen::Index`], or the archives for a
 /// `path` written with `/`): the loads that open a `.blp` by name and nothing else.
 fn decode_blp_file(
-    chain: &Mutex<Chain>,
+    chain: &Chain,
     loose: &LooseFiles,
     path: &str,
     name: &str,
@@ -397,8 +392,7 @@ fn emblem_names(path: &str) -> Vec<String> {
 
 /// The pixels of a tabard emblem cell, read from the archives alone (`0x5a7b40` with flag 0) and
 /// decoded as a BLP ([`emblem_names`]).
-fn emblem_rgba(chain: &Mutex<Chain>, path: &str) -> Option<(u32, u32, Vec<u8>)> {
-    let chain = chain.lock_recover();
+fn emblem_rgba(chain: &Chain, path: &str) -> Option<(u32, u32, Vec<u8>)> {
     emblem_names(path).into_iter().find_map(|name| {
         let bytes = chain.read(&name).ok()?;
         decode_by_name(&name, &bytes).ok()
@@ -408,11 +402,7 @@ fn emblem_rgba(chain: &Mutex<Chain>, path: &str) -> Option<(u32, u32, Vec<u8>)> 
 /// The pixels of a portrait: the sink `0x525d30` formats `%s.blp` onto the name as written
 /// (`0x525e0f`, whatever it ends in) and reads it with the BLP reader `0x5a7b40` and flag 1
 /// (`0x525e37`), so no `.tga` is read and `Foo.tga` opens `Foo.tga.blp`.
-fn portrait_rgba(
-    chain: &Mutex<Chain>,
-    loose: &LooseFiles,
-    path: &str,
-) -> Option<(u32, u32, Vec<u8>)> {
+fn portrait_rgba(chain: &Chain, loose: &LooseFiles, path: &str) -> Option<(u32, u32, Vec<u8>)> {
     decode_blp_file(chain, loose, path, &format!("{}.blp", normalize_path(path)))
 }
 
@@ -422,7 +412,7 @@ fn portrait_rgba(
 /// (`0x449641`), and the bytes decode as a BLP (`0x449840`): `Foo.tga` opens `Foo.blp`, and no
 /// `.tga` is read.
 pub fn file_texture_rgba(
-    chain: &Mutex<Chain>,
+    chain: &Chain,
     loose: &LooseFiles,
     path: &str,
 ) -> Option<(u32, u32, Vec<u8>)> {
@@ -483,14 +473,14 @@ impl LooseFiles {
 /// ([`LooseFiles::find`]), else the patch chain. A file the loose files answer and the read then
 /// fails is a miss, with no turn to the chain (`0x647865`).
 pub fn read_loose_or_chain(
-    chain: &Mutex<Chain>,
+    chain: &Chain,
     loose: &LooseFiles,
     path: &str,
     open: LooseOpen,
 ) -> Option<Vec<u8>> {
     match loose.find(path, open) {
         Some(file) => file.read(),
-        None => chain.lock_recover().read(path).ok(),
+        None => chain.read(path).ok(),
     }
 }
 
@@ -658,8 +648,8 @@ pub fn quant255(c: [f32; 3]) -> [f32; 3] {
     ]
 }
 
-/// Lock a `Mutex`, recovering the guard if a holder panicked, so one failed read of the shared
-/// chain does not fail every later lock; a half-read texture is harmless.
+/// Lock a `Mutex`, recovering the guard if a holder panicked, so one failed read does not fail
+/// every later lock; a half-read texture is harmless.
 pub trait LockRecover<T> {
     fn lock_recover(&self) -> MutexGuard<'_, T>;
 }
@@ -694,7 +684,7 @@ impl WorldAssets {
     /// client's `SharedLightBuffer`, which keeps this crate below the renderer.
     pub fn open(chain: Chain, shared_light: Buffer) -> Self {
         Self {
-            chain: Arc::new(Mutex::new(chain)),
+            chain: Arc::new(chain),
             textures: SpatialCache::default(),
             cache: SpriteCaches::default(),
             generated: HashMap::new(),
@@ -747,7 +737,7 @@ impl WorldAssets {
             return Some(handle);
         }
         // World art uploads as the file stores it; nothing reads it main-side.
-        let chain = model_texture_chain(&self.chain.lock_recover(), path)?;
+        let chain = model_texture_chain(&self.chain, path)?;
         let handle = images.add(repeat_texture_authored(crate::for_upload(chain), wrap));
         self.textures.insert(key, handle.clone());
         Some(handle)
@@ -1117,7 +1107,7 @@ mod tests {
     #[test]
     fn read_loose_or_chain_asks_an_addons_own_file_on_disk_then_the_chain() {
         let data = benilla_formats::wow_data_or_skip!();
-        let chain = Mutex::new(Chain::open(&data).expect("open the chain"));
+        let chain = Chain::open(&data).expect("open the chain");
         let root =
             std::env::temp_dir().join(format!("benilla-loose-audio-test-{}", std::process::id()));
         let addons = root.join("AddOns");
@@ -1154,10 +1144,7 @@ mod tests {
 
         // The shadow: a stock addon's file the archive carries, with a loose copy on disk.
         let stock = "Interface\\AddOns\\Blizzard_AuctionUI\\Blizzard_AuctionUI.lua";
-        let archived = chain
-            .lock_recover()
-            .read(stock)
-            .expect("interface.MPQ carries it");
+        let archived = chain.read(stock).expect("interface.MPQ carries it");
         assert_eq!(
             read_loose_or_chain(&chain, &none, stock, open).as_deref(),
             Some(&archived[..]),
@@ -1323,9 +1310,8 @@ mod tests {
     #[test]
     fn a_loose_texture_answers_its_backslash_name_and_not_its_slash_name() {
         let data = benilla_formats::wow_data_or_skip!();
-        let chain = Mutex::new(Chain::open(&data).expect("open the chain"));
+        let chain = Chain::open(&data).expect("open the chain");
         let bytes = chain
-            .lock_recover()
             .read("Interface\\Icons\\INV_Misc_QuestionMark.blp")
             .expect("the question-mark icon is in the chain");
         let install = Tree::new("slash");
@@ -1486,7 +1472,7 @@ mod tests {
     fn the_corpus_ready_check_icons_are_textures_of_their_size() {
         let data = benilla_formats::wow_data_or_skip!();
         let corpus = benilla_formats::addon_corpus_or_skip!();
-        let chain = Mutex::new(Chain::open(&data).expect("open the chain"));
+        let chain = Chain::open(&data).expect("open the chain");
         let loose = LooseFiles {
             addons: Some(corpus),
             install: None,
@@ -1510,7 +1496,7 @@ mod tests {
     #[test]
     fn a_refused_tga_in_the_addons_folder_is_a_texture_of_its_size() {
         let data = benilla_formats::wow_data_or_skip!();
-        let chain = Mutex::new(Chain::open(&data).expect("open the chain"));
+        let chain = Chain::open(&data).expect("open the chain");
         let addons = Tree::new("white");
         let dir = addons.0.join("Foo");
         std::fs::create_dir_all(&dir).unwrap();
@@ -1656,7 +1642,7 @@ mod tests {
     #[test]
     fn a_mislabelled_addon_file_does_not_draw() {
         let data = benilla_formats::wow_data_or_skip!();
-        let chain = Mutex::new(Chain::open(&data).expect("open the chain"));
+        let chain = Chain::open(&data).expect("open the chain");
         let addons = Tree::new("mislabel");
         let dir = addons.0.join("Foo");
         std::fs::create_dir_all(&dir).unwrap();
@@ -1696,7 +1682,7 @@ mod tests {
     #[test]
     fn a_refused_tga_mask_is_opaque_white() {
         let data = benilla_formats::wow_data_or_skip!();
-        let chain = Mutex::new(Chain::open(&data).expect("open the chain"));
+        let chain = Chain::open(&data).expect("open the chain");
         let addons = Tree::new("mask");
         let dir = addons.0.join("Foo");
         std::fs::create_dir_all(&dir).unwrap();
@@ -1732,7 +1718,7 @@ mod tests {
     #[test]
     fn a_portrait_opens_its_name_with_blp_appended() {
         let data = benilla_formats::wow_data_or_skip!();
-        let chain = Mutex::new(Chain::open(&data).expect("open the chain"));
+        let chain = Chain::open(&data).expect("open the chain");
         let addons = Tree::new("portrait");
         let dir = addons.0.join("Foo");
         std::fs::create_dir_all(&dir).unwrap();
@@ -1762,7 +1748,7 @@ mod tests {
     #[test]
     fn a_cursor_picture_opens_only_its_blp() {
         let data = benilla_formats::wow_data_or_skip!();
-        let chain = Mutex::new(Chain::open(&data).expect("open the chain"));
+        let chain = Chain::open(&data).expect("open the chain");
         let addons = Tree::new("cursorpic");
         let dir = addons.0.join("Foo");
         std::fs::create_dir_all(&dir).unwrap();
@@ -1795,7 +1781,7 @@ mod tests {
             vec![format!("{}.blp", normalize_path(stem))]
         );
         let data = benilla_formats::wow_data_or_skip!();
-        let chain = Mutex::new(Chain::open(&data).expect("open the chain"));
+        let chain = Chain::open(&data).expect("open the chain");
         let (w, h, _) = emblem_rgba(&chain, stem).expect("the emblem BLP decodes");
         assert!(w > 0 && h > 0);
     }
@@ -1840,7 +1826,7 @@ mod tests {
     #[test]
     fn a_second_probe_of_a_tga_reads_no_file() {
         let data = benilla_formats::wow_data_or_skip!();
-        let chain = Mutex::new(Chain::open(&data).expect("open the chain"));
+        let chain = Chain::open(&data).expect("open the chain");
         let addons = Tree::new("probe");
         let dir = addons.0.join("Foo");
         std::fs::create_dir_all(&dir).unwrap();

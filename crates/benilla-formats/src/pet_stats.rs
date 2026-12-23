@@ -151,7 +151,7 @@ fn loyalty_schema() -> Schema {
 }
 
 /// Load `PetPersonality.dbc` from the patch chain.
-pub fn load_pet_personalities(chain: &mut Chain) -> Result<PetPersonalities> {
+pub fn load_pet_personalities(chain: &Chain) -> Result<PetPersonalities> {
     let bytes = chain
         .read_file(PET_PERSONALITY)
         .with_context(|| format!("reading {PET_PERSONALITY}"))?;
@@ -174,7 +174,7 @@ pub fn load_pet_personalities(chain: &mut Chain) -> Result<PetPersonalities> {
 }
 
 /// Load `PetLoyalty.dbc` from the patch chain.
-pub fn load_pet_loyalty_names(chain: &mut Chain) -> Result<PetLoyaltyNames> {
+pub fn load_pet_loyalty_names(chain: &Chain) -> Result<PetLoyaltyNames> {
     let bytes = chain
         .read_file(PET_LOYALTY)
         .with_context(|| format!("reading {PET_LOYALTY}"))?;

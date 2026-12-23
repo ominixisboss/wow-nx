@@ -12,7 +12,6 @@ use bevy::prelude::*;
 use crate::view::WorldCamera;
 use benilla_assets::coords::wow_to_bevy;
 use benilla_assets::materials::WowModelMaterial;
-use benilla_assets::LockRecover;
 use benilla_assets::{AssetSet, WorldAssets};
 use benilla_formats::{
     load_ground_effect_catalog, load_m2_mesh, scatter_ground_doodads, ChunkMesh,
@@ -102,9 +101,9 @@ fn setup_clutter(mut commands: Commands, world_assets: Option<ResMut<WorldAssets
         return;
     };
     commands.insert_resource(ClutterGeometry::default());
-    let mut chain = world_assets.chain.lock_recover();
+    let chain = world_assets.chain.as_ref();
     // `true`: a `doodadId` names a `GroundEffectDoodad.internalId`, as the reference keys it.
-    match load_ground_effect_catalog(&mut chain, true) {
+    match load_ground_effect_catalog(chain, true) {
         Ok(catalog) => {
             info!("ground-effect catalog: {} effects", catalog.len());
             commands.insert_resource(GroundClutter { catalog });
@@ -318,7 +317,7 @@ fn build_chunk_clutter(
     let mut out = Vec::new();
     for (model_path, placements) in models {
         let subs = geometry.0.or_insert_with(model_path.clone(), || {
-            load_m2_mesh(&mut assets.chain.lock_recover(), model_path).unwrap_or_default()
+            load_m2_mesh(assets.chain.as_ref(), model_path).unwrap_or_default()
         });
         if subs.is_empty() {
             continue;

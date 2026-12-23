@@ -6,7 +6,7 @@ fn main() -> anyhow::Result<()> {
     let race: u32 = args.next().unwrap_or_else(|| "4".into()).parse()?;
     let class: u32 = args.next().unwrap_or_else(|| "3".into()).parse()?;
     let data = benilla_formats::wow_data().expect("no WoW install found (set $WOW_DATA)");
-    let mut chain = benilla_formats::open_chain(&data)?;
+    let chain = benilla_formats::open_chain(&data)?;
 
     let lines = chain.read_file("DBFilesClient\\SkillLine.dbc")?;
     let name_of = |id: u32| -> String {

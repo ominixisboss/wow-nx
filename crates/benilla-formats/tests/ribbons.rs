@@ -5,7 +5,7 @@ use benilla_formats::{open_chain, parse_m2_ribbon_emitters};
 #[test]
 fn ribbon_records_match_real_bytes() {
     let data = benilla_formats::wow_data_or_skip!();
-    let mut chain = open_chain(&data).expect("open vanilla patch chain");
+    let chain = open_chain(&data).expect("open vanilla patch chain");
 
     let wisp =
         parse_m2_ribbon_emitters(&chain.read_file("Creature\\WISP\\WispRed.m2").unwrap()).unwrap();

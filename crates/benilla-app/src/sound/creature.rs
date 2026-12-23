@@ -16,7 +16,7 @@ use benilla_protocol::EntityKind;
 use crate::creature_anim::AnimSoundEvent;
 use crate::entities::mount::{MountBody, MountChild};
 use crate::net::{FieldChanged, NetEntity, ObjectStore, SelfPlayer};
-use benilla_assets::{AssetSet, LockRecover, WorldAssets};
+use benilla_assets::{AssetSet, WorldAssets};
 use benilla_world::schedule::WorldStage;
 
 use super::kit::{
@@ -32,10 +32,7 @@ pub(super) struct CreatureVoices(pub(super) CreatureVoiceCatalog);
 
 fn load_creature_voices(mut commands: Commands, assets: Option<Res<WorldAssets>>) {
     let Some(assets) = assets else { return };
-    let loaded = {
-        let mut chain = assets.chain.lock_recover();
-        benilla_formats::load_creature_voice_catalog(&mut chain)
-    };
+    let loaded = benilla_formats::load_creature_voice_catalog(assets.chain.as_ref());
     match loaded {
         Ok(cat) => {
             info!("sound: {} creature voice rows", cat.len());

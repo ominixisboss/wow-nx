@@ -71,7 +71,7 @@ fn creature_type_schema() -> Schema {
 }
 
 /// Load CreatureType.dbc from the patch chain, its names at the chain's locale.
-pub fn load_creature_type_table(chain: &mut Chain) -> Result<CreatureTypeTable> {
+pub fn load_creature_type_table(chain: &Chain) -> Result<CreatureTypeTable> {
     let bytes = chain
         .read_file(CREATURE_TYPE)
         .with_context(|| format!("reading {CREATURE_TYPE}"))?;

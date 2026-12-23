@@ -20,7 +20,7 @@
 
 use bevy::prelude::*;
 
-use benilla_assets::{LockRecover, WorldAssets};
+use benilla_assets::WorldAssets;
 use benilla_formats::{chat_channel_flags as chan_flags, ServerMessagesCatalog};
 
 use crate::area::AreaTableRes;
@@ -51,10 +51,7 @@ pub(crate) enum Broadcast {
 /// patch chain and loads nothing.
 pub(super) fn load_server_messages(mut commands: Commands, assets: Option<Res<WorldAssets>>) {
     let Some(assets) = assets else { return };
-    let loaded = {
-        let mut chain = assets.chain.lock_recover();
-        benilla_formats::load_server_messages_catalog(&mut chain)
-    };
+    let loaded = benilla_formats::load_server_messages_catalog(assets.chain.as_ref());
     match loaded {
         // The row count tells an empty load from a healthy one.
         Ok(cat) => {

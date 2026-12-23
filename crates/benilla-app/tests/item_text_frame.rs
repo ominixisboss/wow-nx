@@ -281,7 +281,7 @@ fn the_reported_html_page_draws_as_blocks_not_as_its_own_markup() {
 fn the_reported_book_crest_draws_at_the_blps_own_size() {
     let _data = benilla_formats::wow_data_or_skip!();
     let data = benilla_formats::wow_data_or_skip!();
-    let chain = std::sync::Mutex::new(benilla_formats::open_chain(&data).expect("open chain"));
+    let chain = benilla_formats::open_chain(&data).expect("open chain");
 
     let mut s = UiScript::new().unwrap();
     // Wired as `ui_script::lifecycle::install_addon_asset_resolvers` wires the live one.

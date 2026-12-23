@@ -419,7 +419,7 @@ mod tests {
         if !data.is_dir() {
             return;
         }
-        let mut chain = crate::open_chain(&data).expect("open chain");
+        let chain = crate::open_chain(&data).expect("open chain");
         let bytes = chain
             .read_file("World\\Maps\\Azeroth\\Azeroth_33_33.adt")
             .expect("read adt");
@@ -557,7 +557,7 @@ mod tests {
     #[test]
     fn parses_elwynn_lake_tile() {
         let data = crate::wow_data_or_skip!();
-        let mut chain = crate::open_chain(&data).expect("open chain");
+        let chain = crate::open_chain(&data).expect("open chain");
         let bytes = chain
             .read_file("World\\Maps\\Azeroth\\Azeroth_32_48.adt")
             .expect("read Azeroth_32_48.adt");

@@ -138,7 +138,7 @@ fn resolves(body: &str) -> bool {
 #[test]
 fn no_user_facing_sentence_is_written_in_rust_when_the_reference_ships_one() {
     let data = benilla_formats::wow_data_or_skip!();
-    let mut chain = benilla_formats::open_chain(&data).expect("open chain");
+    let chain = benilla_formats::open_chain(&data).expect("open chain");
     let mut shipped: HashMap<String, Vec<String>> = HashMap::new();
     // The base tables and the locale patches: where `Localize()` redefines a key, its wording is
     // the one the player reads.

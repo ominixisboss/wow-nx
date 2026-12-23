@@ -94,7 +94,7 @@ fn n_u32_schema(name: &str, n: usize, string_fields: &[usize]) -> Schema {
 }
 
 /// Read the three tables off the patch chain.
-pub fn load_footstep_catalog(chain: &mut Chain) -> Result<FootstepCatalog> {
+pub fn load_footstep_catalog(chain: &Chain) -> Result<FootstepCatalog> {
     let bytes = chain
         .read_file("DBFilesClient\\GroundEffectTexture.dbc")
         .context("reading GroundEffectTexture.dbc")?;
@@ -154,7 +154,7 @@ pub fn load_footstep_catalog(chain: &mut Chain) -> Result<FootstepCatalog> {
 
 /// `FootprintTextures.dbc`, id → extensionless texture path (`textures\Footsteps\BaseFootprint`),
 /// the table `CreatureModelData.FootprintTextureID` indexes.
-pub fn load_footprint_textures(chain: &mut Chain) -> Result<HashMap<u32, String>> {
+pub fn load_footprint_textures(chain: &Chain) -> Result<HashMap<u32, String>> {
     let bytes = chain
         .read_file("DBFilesClient\\FootprintTextures.dbc")
         .context("reading FootprintTextures.dbc")?;

@@ -52,7 +52,7 @@ fn item_bag_family_schema() -> Schema {
 }
 
 /// Load ItemBagFamily.dbc from the patch chain.
-pub fn load_item_bag_families(chain: &mut Chain) -> Result<ItemBagFamilyCatalog> {
+pub fn load_item_bag_families(chain: &Chain) -> Result<ItemBagFamilyCatalog> {
     let bytes = chain
         .read_file(ITEM_BAG_FAMILY)
         .with_context(|| format!("reading {ITEM_BAG_FAMILY}"))?;

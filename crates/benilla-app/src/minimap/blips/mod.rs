@@ -539,7 +539,7 @@ mod tests {
     #[test]
     fn each_rim_arrow_sequence_lights_exactly_its_own_layer() {
         let data = benilla_formats::wow_data_or_skip!();
-        let mut chain = benilla_formats::Chain::open(&data).expect("the patch chain");
+        let chain = benilla_formats::Chain::open(&data).expect("the patch chain");
         let bytes = chain
             .read_file("Interface\\Minimap\\Rotating-MinimapArrow.m2")
             .expect("the one rim-arrow model");

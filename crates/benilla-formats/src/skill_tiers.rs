@@ -63,7 +63,7 @@ fn schema() -> Schema {
 }
 
 /// Load `SkillTiers.dbc` from the patch chain.
-pub fn load_skill_tiers(chain: &mut Chain) -> Result<SkillTiers> {
+pub fn load_skill_tiers(chain: &Chain) -> Result<SkillTiers> {
     let bytes = chain
         .read_file(SKILL_TIERS)
         .with_context(|| format!("reading {SKILL_TIERS}"))?;

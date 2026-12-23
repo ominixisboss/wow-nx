@@ -17,7 +17,6 @@ use crate::lighting::WATER_SHININESS;
 use avian3d::prelude::{Collider, RigidBody};
 use benilla_assets::coords::wow_to_bevy;
 use benilla_assets::materials::{LiquidExt, LiquidMaterial};
-use benilla_assets::LockRecover;
 use benilla_assets::{liquid_frame_array, RenderConfig, WorldAssets};
 use benilla_formats::{read_texture_mip_chain, BlpMipChain, LiquidKind, LiquidMesh};
 
@@ -438,8 +437,7 @@ fn load_frame_array(
     let mut size = 0u32;
     for i in 1..=count {
         let path = format!("XTextures\\{dir}\\{stem}.{i}.blp");
-        let Ok(chain) = read_texture_mip_chain(&mut world_assets.chain.lock_recover(), &path)
-        else {
+        let Ok(chain) = read_texture_mip_chain(world_assets.chain.as_ref(), &path) else {
             break;
         };
         if chain.width != chain.height {
@@ -598,9 +596,9 @@ mod real_data {
     #[test]
     fn only_the_nibble_six_and_seven_pools_scroll_in_the_shipped_data() {
         let data = benilla_formats::wow_data_or_skip!();
-        let mut chain = benilla_formats::open_chain(&data).expect("open chain");
+        let chain = benilla_formats::open_chain(&data).expect("open chain");
         // Every liquid-bearing group of a WMO, as `(nibble, kind)` → count.
-        let mut census = |root_path: &str| -> HashMap<(u8, LiquidKind), usize> {
+        let census = |root_path: &str| -> HashMap<(u8, LiquidKind), usize> {
             let bytes = chain.read_file(root_path).expect("root readable");
             let root = parse_wmo_root(&bytes).expect("parse root");
             let stem = root_path
@@ -678,9 +676,9 @@ mod real_data {
     #[test]
     fn a_wmo_pools_fog_block_follows_its_groups_interior_class() {
         let data = benilla_formats::wow_data_or_skip!();
-        let mut chain = benilla_formats::open_chain(&data).expect("open chain");
+        let chain = benilla_formats::open_chain(&data).expect("open chain");
         // Which groups of a WMO carry liquid, and whether each is an interior group.
-        let liquid_groups = |chain: &mut benilla_formats::Chain, root_path: &str| {
+        let liquid_groups = |chain: &benilla_formats::Chain, root_path: &str| {
             let bytes = chain.read_file(root_path).expect("root readable");
             let root = parse_wmo_root(&bytes).expect("parse root");
             let stem = root_path
@@ -696,7 +694,7 @@ mod real_data {
                 .collect::<Vec<_>>()
         };
 
-        let uc = liquid_groups(&mut chain, "world\\wmo\\lorderon\\undercity\\undercity.wmo");
+        let uc = liquid_groups(&chain, "world\\wmo\\lorderon\\undercity\\undercity.wmo");
         let exterior: Vec<usize> = uc.iter().filter(|(_, i)| !i).map(|(g, _)| *g).collect();
         assert_eq!(uc.len(), 38, "Undercity's liquid group count moved: {uc:?}");
         assert_eq!(
@@ -706,7 +704,7 @@ mod real_data {
         );
 
         let sw = liquid_groups(
-            &mut chain,
+            &chain,
             "world\\wmo\\azeroth\\buildings\\stormwind\\stormwind.wmo",
         );
         assert_eq!(sw.len(), 22, "Stormwind's liquid group count moved: {sw:?}");

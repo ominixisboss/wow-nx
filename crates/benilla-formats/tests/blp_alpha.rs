@@ -6,7 +6,7 @@ use benilla_formats::{blp_to_rgba, open_chain};
 #[test]
 fn decodes_blp2_unknown_alpha_type() {
     let data = benilla_formats::wow_data_or_skip!();
-    let mut chain = open_chain(&data).expect("open vanilla patch chain");
+    let chain = open_chain(&data).expect("open vanilla patch chain");
     let bytes = chain
         .read_file("particles\\dust1.blp")
         .expect("read particles/dust1.blp");

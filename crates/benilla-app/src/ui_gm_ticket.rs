@@ -314,12 +314,11 @@ fn load_gm_ticket_dbc(
     mut commands: Commands,
     world_assets: Option<Res<benilla_assets::WorldAssets>>,
 ) {
-    use benilla_assets::LockRecover;
     let Some(world_assets) = world_assets else {
         return;
     };
-    let mut chain = world_assets.chain.lock_recover();
-    match benilla_formats::load_gm_ticket_categories(&mut chain) {
+    let chain = world_assets.chain.as_ref();
+    match benilla_formats::load_gm_ticket_categories(chain) {
         Ok(cat) => {
             info!(
                 "gm ticket: GMTicketCategory.dbc loaded ({} categories)",
@@ -334,7 +333,7 @@ fn load_gm_ticket_dbc(
         }
         Err(e) => warn!("gm ticket: GMTicketCategory.dbc failed to load: {e:#}"),
     }
-    match benilla_formats::load_gm_survey(&mut chain) {
+    match benilla_formats::load_gm_survey(chain) {
         Ok(survey) => {
             info!("gm survey: survey {} loaded", survey.id);
             commands.insert_resource(GmSurveyResource(benilla_ui::script::GmSurveyTables {

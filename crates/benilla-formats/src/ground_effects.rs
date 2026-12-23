@@ -318,7 +318,7 @@ fn resolve_model(dbc_name: &str) -> String {
 /// `GroundEffectDoodad.internalId` (field 1), one less than the row `ID` in 5875: `true` is
 /// faithful, `false` keys by row `ID`, an off-by-one kept only for A/B comparison.
 pub fn load_ground_effect_catalog(
-    chain: &mut Chain,
+    chain: &Chain,
     key_by_internal_id: bool,
 ) -> Result<GroundEffectCatalog> {
     let key_field = if key_by_internal_id { 1 } else { 0 };

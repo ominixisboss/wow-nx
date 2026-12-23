@@ -8,7 +8,7 @@ use bevy::prelude::*;
 use benilla_protocol::messages::ACTION_KIND_MACRO;
 use benilla_ui::script::{ScriptValue, UiScript, MAX_MACROS};
 
-use benilla_assets::{LockRecover, WorldAssets};
+use benilla_assets::WorldAssets;
 
 pub(crate) mod run;
 mod store;
@@ -87,17 +87,12 @@ pub(crate) fn install_icon_source(world: &World, script: &mut UiScript) {
 
 /// The icon chooser's lister over `chain` and the `Data` folder `data`.
 fn icon_source(
-    chain: Option<std::sync::Arc<std::sync::Mutex<benilla_formats::Chain>>>,
+    chain: Option<std::sync::Arc<benilla_formats::Chain>>,
     data: Option<std::path::PathBuf>,
 ) -> Box<dyn Fn() -> Vec<String>> {
     Box::new(move || {
         let start = std::time::Instant::now();
-        let icons = match &chain {
-            Some(chain) => {
-                benilla_formats::load_macro_icons(Some(&chain.lock_recover()), data.as_deref())
-            }
-            None => benilla_formats::load_macro_icons(None, data.as_deref()),
-        };
+        let icons = benilla_formats::load_macro_icons(chain.as_deref(), data.as_deref());
         info!(
             "ui_macro: {} macro icons in the chooser, listed in {:.0} ms",
             icons.len(),

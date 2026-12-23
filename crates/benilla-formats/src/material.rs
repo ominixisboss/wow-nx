@@ -68,7 +68,7 @@ fn schema() -> Schema {
 }
 
 /// Read `Material.dbc` off the patch chain.
-pub fn load_material_catalog(chain: &mut Chain) -> Result<MaterialCatalog> {
+pub fn load_material_catalog(chain: &Chain) -> Result<MaterialCatalog> {
     let bytes = chain
         .read_file("DBFilesClient\\Material.dbc")
         .context("reading Material.dbc")?;

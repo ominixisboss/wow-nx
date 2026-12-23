@@ -12,7 +12,7 @@ use anyhow::{Context, Result};
 use crate::Chain;
 
 /// Load a WMO's root and every group file from the chain, one submesh per group render batch.
-pub fn load_wmo(chain: &mut Chain, raw_path: &str) -> Result<Vec<super::RenderSubmesh>> {
+pub fn load_wmo(chain: &Chain, raw_path: &str) -> Result<Vec<super::RenderSubmesh>> {
     let root_path = raw_path.to_ascii_lowercase();
     let bytes = chain
         .read_file(&root_path)

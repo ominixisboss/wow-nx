@@ -10,6 +10,8 @@ use bevy::render::render_resource::{
 };
 use bevy::shader::ShaderRef;
 
+use benilla_assets::materials::label_material_pipelines;
+
 use crate::sky_order::{sky_pipeline_state, SKY_VERTEX_SHADER};
 
 /// Every disc and glare, blended in gamma space like the reference. A disc takes the horizon clip
@@ -48,6 +50,7 @@ impl MaterialExtension for CelestialExt {
         _layout: &MeshVertexBufferLayoutRef,
         _key: MaterialExtensionKey<Self>,
     ) -> Result<(), SpecializedMeshPipelineError> {
+        label_material_pipelines(descriptor, "celestial");
         sky_pipeline_state(descriptor);
         Ok(())
     }
@@ -80,6 +83,7 @@ impl MaterialExtension for StarExt {
         _layout: &MeshVertexBufferLayoutRef,
         _key: MaterialExtensionKey<Self>,
     ) -> Result<(), SpecializedMeshPipelineError> {
+        label_material_pipelines(descriptor, "star");
         sky_pipeline_state(descriptor);
         Ok(())
     }

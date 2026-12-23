@@ -7,10 +7,10 @@
 //! (`0x49091e`). Here the forced lane ([`SkinComposites::force`]) composites on the calling thread.
 
 use std::collections::HashMap;
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 
 use anyhow::Context;
-use benilla_assets::{repeat_texture_authored, LockRecover, SpatialCache};
+use benilla_assets::{repeat_texture_authored, SpatialCache};
 use benilla_formats::{blp_bytes_to_mip_chain, BlpMipChain, Chain, CharSections, CompositePlan};
 use bevy::prelude::*;
 use bevy::tasks::{block_on, futures_lite::future, AsyncComputeTaskPool, Task};
@@ -20,11 +20,11 @@ use bevy::tasks::{block_on, futures_lite::future, AsyncComputeTaskPool, Task};
 #[derive(Resource)]
 pub(super) struct SkinSections {
     pub(super) tables: CharSections,
-    chain: Arc<Mutex<Chain>>,
+    chain: Arc<Chain>,
 }
 
 impl SkinSections {
-    pub(super) fn new(tables: CharSections, chain: Arc<Mutex<Chain>>) -> Self {
+    pub(super) fn new(tables: CharSections, chain: Arc<Chain>) -> Self {
         Self { tables, chain }
     }
 }
@@ -187,8 +187,9 @@ impl SkinComposites {
     }
 }
 
-/// A plan's work over the shared chain, which each read locks for its archive lookup alone.
-fn work(plan: CompositePlan, chain: Arc<Mutex<Chain>>) -> Work {
+/// A plan's work over the shared chain: `Chain` reads are lock-free, so the worker reads it
+/// directly.
+fn work(plan: CompositePlan, chain: Arc<Chain>) -> Work {
     Box::new(move || {
         plan.run(|path| read_texture(&chain, path))
             .inspect_err(|e| warn!("body skin composite failed: {e:#}"))
@@ -196,10 +197,10 @@ fn work(plan: CompositePlan, chain: Arc<Mutex<Chain>>) -> Work {
     })
 }
 
-/// Read and decode one BLP off `chain`, locked only to find its archive.
-fn read_texture(chain: &Mutex<Chain>, path: &str) -> anyhow::Result<BlpMipChain> {
+/// Read and decode one BLP off `chain`.
+fn read_texture(chain: &Chain, path: &str) -> anyhow::Result<BlpMipChain> {
     let name = path.replace('/', "\\");
-    let archive = chain.lock_recover().archive_for(&name)?;
+    let archive = chain.archive_for(&name)?;
     let bytes = archive
         .read_file(&name)
         .with_context(|| format!("reading texture '{name}'"))?;

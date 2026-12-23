@@ -14,7 +14,7 @@ use bevy::prelude::*;
 
 use benilla_formats::SoundProviderCatalog;
 
-use benilla_assets::{AssetSet, LockRecover, WorldAssets};
+use benilla_assets::{AssetSet, WorldAssets};
 use benilla_world::schedule::WorldStage;
 
 use super::zone::AreaSounds;
@@ -26,10 +26,7 @@ pub(crate) struct SoundProviders(pub(crate) SoundProviderCatalog);
 
 fn load_providers(mut commands: Commands, assets: Option<Res<WorldAssets>>) {
     let Some(assets) = assets else { return };
-    let loaded = {
-        let mut chain = assets.chain.lock_recover();
-        benilla_formats::load_sound_provider_catalog(&mut chain)
-    };
+    let loaded = benilla_formats::load_sound_provider_catalog(assets.chain.as_ref());
     match loaded {
         Ok(cat) => {
             info!("sound: {} reverb presets", cat.len());

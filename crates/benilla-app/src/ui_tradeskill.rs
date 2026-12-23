@@ -31,7 +31,7 @@ use crate::ui_action::{PlayerActions, Spells};
 use crate::ui_items::{count_of, item_icon, InventoryScope};
 use crate::ui_script::{SweepApp, SweepLeg};
 use crate::ui_spellbook::SkillLines;
-use benilla_assets::{AssetSet, LockRecover, WorldAssets};
+use benilla_assets::{AssetSet, WorldAssets};
 
 /// Opener spell ids (effect 47) that `send_spell_cast` intercepted (`0x6e4bd7`), which the call
 /// host toggles before the call returns ([`TradeSkillSteps::toggle_opens`]).
@@ -132,10 +132,7 @@ fn on_session_end(
 
 fn load_spell_focus(mut commands: Commands, assets: Option<Res<WorldAssets>>) {
     let Some(assets) = assets else { return };
-    let loaded = {
-        let mut chain = assets.chain.lock_recover();
-        benilla_formats::load_spell_focus_catalog(&mut chain)
-    };
+    let loaded = benilla_formats::load_spell_focus_catalog(assets.chain.as_ref());
     match loaded {
         Ok(catalog) => {
             debug!("ui_tradeskill: {} spell-focus name(s)", catalog.len());

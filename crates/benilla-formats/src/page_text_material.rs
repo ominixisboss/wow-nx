@@ -34,7 +34,7 @@ impl PageTextMaterialCatalog {
 }
 
 /// Load `PageTextMaterial.dbc` from the patch chain.
-pub fn load_page_text_material_catalog(chain: &mut Chain) -> Result<PageTextMaterialCatalog> {
+pub fn load_page_text_material_catalog(chain: &Chain) -> Result<PageTextMaterialCatalog> {
     let bytes = chain
         .read_file(PAGE_TEXT_MATERIAL)
         .context("reading PageTextMaterial.dbc")?;

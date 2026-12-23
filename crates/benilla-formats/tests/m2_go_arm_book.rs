@@ -16,7 +16,7 @@ const OPEN: u16 = 148;
 #[test]
 fn the_book_idle_resolves_to_closed_not_the_close_motion() {
     let data = benilla_formats::wow_data_or_skip!();
-    let mut chain = open_chain(&data).expect("open vanilla patch chain");
+    let chain = open_chain(&data).expect("open vanilla patch chain");
     let bytes = chain.read_file(BOOK).expect("the book M2 is in the chain");
     let anims = parse_m2_animations(&bytes);
 

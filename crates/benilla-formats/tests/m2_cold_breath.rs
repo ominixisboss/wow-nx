@@ -15,7 +15,7 @@ const STAND: u16 = 0;
 #[test]
 fn the_idle_player_keys_bth_and_attaches_it_at_the_mouth() {
     let data = benilla_formats::wow_data_or_skip!();
-    let mut chain = open_chain(&data).expect("open vanilla patch chain");
+    let chain = open_chain(&data).expect("open vanilla patch chain");
     let bytes = chain
         .read_file(HUMAN_MALE)
         .expect("HumanMale is in the chain");

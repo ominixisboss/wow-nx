@@ -123,11 +123,7 @@ pub(super) fn load_language_words(
         return;
     }
     let Some(assets) = assets else { return };
-    let loaded = {
-        use benilla_assets::LockRecover;
-        let mut chain = assets.chain.lock_recover();
-        benilla_formats::load_language_words(&mut chain)
-    };
+    let loaded = benilla_formats::load_language_words(assets.chain.as_ref());
     match loaded {
         Ok(words) => {
             info!("ui_chat: {} language word pools", words.len());

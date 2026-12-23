@@ -74,7 +74,7 @@ fn schema() -> Schema {
 }
 
 /// Read `TaxiPath.dbc` off the patch chain into a [`TaxiPaths`] catalog.
-pub fn load_taxi_paths(chain: &mut Chain) -> Result<TaxiPaths> {
+pub fn load_taxi_paths(chain: &Chain) -> Result<TaxiPaths> {
     let bytes = chain.read_file(TAXI_PATH).context("reading TaxiPath.dbc")?;
     let rs = parse(&bytes, schema(), "TaxiPath")?;
     let hops = rs.records().iter().filter_map(|r| {

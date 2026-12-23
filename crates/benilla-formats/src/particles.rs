@@ -693,7 +693,7 @@ mod tests {
     #[test]
     fn the_waterfall_emitter_is_lit() {
         let data = crate::wow_data_or_skip!();
-        let mut chain = crate::open_chain(&data).expect("open chain");
+        let chain = crate::open_chain(&data).expect("open chain");
         let bytes = chain
             .read_file(
                 "World\\Azeroth\\Elwynn\\PassiveDoodads\\Waterfall\\ElwynnTallWaterfall01.m2",
@@ -734,7 +734,7 @@ mod tests {
     #[test]
     fn real_blood_spurt_emitters_are_keyed_bursts() {
         let data = crate::wow_data_or_skip!();
-        let mut chain = crate::open_chain(&data).expect("open chain");
+        let chain = crate::open_chain(&data).expect("open chain");
         let bytes = chain
             .read_file("Particles\\BloodSpurts\\BloodSpurt.m2")
             .expect("read BloodSpurt.m2");
@@ -766,7 +766,7 @@ mod tests {
     #[test]
     fn real_feint_impact_authors_burst_emitters() {
         let data = crate::wow_data_or_skip!();
-        let mut chain = crate::open_chain(&data).expect("open chain");
+        let chain = crate::open_chain(&data).expect("open chain");
         let impact = parse_m2_particle_emitters(
             &chain
                 .read_file("Spells\\Feint_Impact_Chest.m2")
@@ -798,7 +798,7 @@ mod tests {
     #[test]
     fn real_flamestrike_authors_spline_chains() {
         let data = crate::wow_data_or_skip!();
-        let mut chain = crate::open_chain(&data).expect("open chain");
+        let chain = crate::open_chain(&data).expect("open chain");
         let defs = parse_m2_particle_emitters(
             &chain
                 .read_file("Spells\\FlameStrike_Area.m2")
@@ -833,7 +833,7 @@ mod tests {
     #[test]
     fn real_fireball_effects_rebase_to_clip_time() {
         let data = crate::wow_data_or_skip!();
-        let mut chain = crate::open_chain(&data).expect("open chain");
+        let chain = crate::open_chain(&data).expect("open chain");
         let cast = parse_m2_particle_emitters(
             &chain
                 .read_file("Spells\\Fire_Cast_Hand.m2")

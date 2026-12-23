@@ -6,7 +6,6 @@ use bevy::mesh::{Indices, PrimitiveTopology};
 use bevy::prelude::*;
 
 use benilla_assets::coords::wow_to_bevy;
-use benilla_assets::LockRecover;
 use benilla_assets::{LooseOpen, WorldAssets};
 use benilla_formats::load_m2_mesh;
 
@@ -179,9 +178,7 @@ pub(super) fn setup_sun(
     // The stars: `Stars.m2`'s patches on a unit dome, or the procedural field without assets.
     let star_subs = world_assets
         .as_mut()
-        .and_then(|a| {
-            load_m2_mesh(&mut a.chain.lock_recover(), "Environments\\Stars\\Stars.m2").ok()
-        })
+        .and_then(|a| load_m2_mesh(a.chain.as_ref(), "Environments\\Stars\\Stars.m2").ok())
         .filter(|s| !s.is_empty());
     if let Some(subs) = star_subs {
         let radius = subs

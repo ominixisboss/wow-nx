@@ -43,7 +43,7 @@ use benilla_formats::{DeathThudCatalog, FootstepCatalog};
 use crate::creature_anim::AnimSoundEvent;
 use crate::entities::Creatures;
 use crate::net::NetEntity;
-use benilla_assets::{AssetSet, LockRecover, WorldAssets};
+use benilla_assets::{AssetSet, WorldAssets};
 use benilla_world::schedule::WorldStage;
 
 use super::footsteps::Footsteps;
@@ -76,10 +76,7 @@ pub(crate) struct DeathThuds(pub(crate) DeathThudCatalog);
 
 fn load_death_thuds(mut commands: Commands, assets: Option<Res<WorldAssets>>) {
     let Some(assets) = assets else { return };
-    let loaded = {
-        let mut chain = assets.chain.lock_recover();
-        benilla_formats::load_death_thud_catalog(&mut chain)
-    };
+    let loaded = benilla_formats::load_death_thud_catalog(assets.chain.as_ref());
     match loaded {
         Ok(cat) => {
             info!("sound: {} death-thud lookup rows", cat.len());

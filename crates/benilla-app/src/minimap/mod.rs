@@ -35,7 +35,7 @@ use benilla_ui::widget::{MinimapArt, MinimapArtSlot, MINIMAP_DEFAULT_ZOOM};
 use crate::player::Player;
 use crate::ui_pass::{UiQuad, UiQuadAppend, UiQuadMask, UiQuads, UvRect};
 use benilla_assets::MapCatalogRes;
-use benilla_assets::{AssetSet, LockRecover, LooseOpen, WorldAssets};
+use benilla_assets::{AssetSet, LooseOpen, WorldAssets};
 use benilla_world::wmo_portal::{
     down_ray_seeds, terrain_z_local, WmoPortalInstance, INTERIOR_PROBE_HEIGHT,
 };
@@ -254,10 +254,7 @@ fn setup_minimap(
     let Some(mut assets) = world_assets else {
         return;
     };
-    let translate = {
-        let mut chain = assets.chain.lock_recover();
-        benilla_formats::load_minimap_translate(&mut chain)
-    };
+    let translate = { benilla_formats::load_minimap_translate(assets.chain.as_ref()) };
     match translate {
         Ok(translate) => {
             info!("minimap: md5translate.trs — {} tiles", translate.len());
@@ -291,8 +288,7 @@ fn setup_minimap(
                 };
             }
             let forms = {
-                let mut chain = assets.chain.lock_recover();
-                match benilla_formats::load_shapeshift_forms(&mut chain) {
+                match benilla_formats::load_shapeshift_forms(assets.chain.as_ref()) {
                     Ok(f) => Some(f),
                     Err(e) => {
                         warn!("minimap: SpellShapeshiftForm.dbc failed — no shapeshift creature-type override: {e:#}");

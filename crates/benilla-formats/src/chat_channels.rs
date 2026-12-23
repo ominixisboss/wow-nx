@@ -146,7 +146,7 @@ fn schema() -> Schema {
     s
 }
 
-pub fn load_chat_channels_catalog(chain: &mut Chain) -> Result<ChatChannelsCatalog> {
+pub fn load_chat_channels_catalog(chain: &Chain) -> Result<ChatChannelsCatalog> {
     let bytes = chain
         .read_file(CHAT_CHANNELS)
         .context("reading ChatChannels.dbc")?;

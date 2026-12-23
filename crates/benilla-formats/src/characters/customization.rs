@@ -247,13 +247,13 @@ impl CharCreateCatalog {
 
     /// Load the catalog from the patch chain. The misparse guards compare the raw combos, so they
     /// run before `UNUSED_COMBOS` are stripped.
-    pub fn load(chain: &mut Chain) -> Result<Self> {
+    pub fn load(chain: &Chain) -> Result<Self> {
         let name_gen = load_name_gen(chain);
         Self::load_with(chain, name_gen)
     }
 
     /// [`Self::load`] over NameGen's own load result.
-    fn load_with(chain: &mut Chain, name_gen: Result<Vec<NameGenRow>>) -> Result<Self> {
+    fn load_with(chain: &Chain, name_gen: Result<Vec<NameGenRow>>) -> Result<Self> {
         let (race_rows, displays, files, names, custom_tokens) = load_races(chain)?;
         let base_info = load_base_info(chain)?;
         let combos: HashSet<(u8, u8)> = base_info.iter().copied().collect();
@@ -359,7 +359,7 @@ impl CharCreateCatalog {
 /// as ignored `u32`s.
 #[allow(clippy::type_complexity)] // one pass over one DBC → the catalog's race-keyed maps
 fn load_races(
-    chain: &mut Chain,
+    chain: &Chain,
 ) -> Result<(
     Vec<ChrRaceRow>,
     HashMap<u8, (u32, u32)>,
@@ -413,7 +413,7 @@ fn load_races(
 
 /// CharBaseInfo → its (race, class) rows in file order: two one-byte fields, parsed by hand off the
 /// record block.
-fn load_base_info(chain: &mut Chain) -> Result<Vec<(u8, u8)>> {
+fn load_base_info(chain: &Chain) -> Result<Vec<(u8, u8)>> {
     let bytes = chain
         .read_file(CHAR_BASE_INFO)
         .with_context(|| format!("reading {CHAR_BASE_INFO}"))?;
@@ -439,7 +439,7 @@ fn load_base_info(chain: &mut Chain) -> Result<Vec<(u8, u8)>> {
 }
 
 /// NameGen (4 fields: ID, Name, RaceID, Sex) → its rows in file order.
-fn load_name_gen(chain: &mut Chain) -> Result<Vec<NameGenRow>> {
+fn load_name_gen(chain: &Chain) -> Result<Vec<NameGenRow>> {
     let bytes = chain
         .read_file(NAME_GEN)
         .with_context(|| format!("reading {NAME_GEN}"))?;
@@ -469,7 +469,7 @@ fn load_name_gen(chain: &mut Chain) -> Result<Vec<NameGenRow>> {
 /// CharStartOutfit → (race, class, sex) → worn items, parsed by hand (41 fields, 152 bytes): `ID`
 /// u32 @0, race/class/gender u8 @4/5/6, `ItemId[12]` @8, `DisplayId[12]` @56, `InventoryType[12]`
 /// @104. A slot is kept when both are ≥ 1, dropping the `-1` tail and the InventoryType-0 bags.
-fn load_start_outfits(chain: &mut Chain) -> Result<HashMap<(u8, u8, u8), Vec<StartOutfitItem>>> {
+fn load_start_outfits(chain: &Chain) -> Result<HashMap<(u8, u8, u8), Vec<StartOutfitItem>>> {
     let bytes = chain
         .read_file(CHAR_START_OUTFIT)
         .with_context(|| format!("reading {CHAR_START_OUTFIT}"))?;
@@ -513,7 +513,7 @@ fn load_start_outfits(chain: &mut Chain) -> Result<HashMap<(u8, u8, u8), Vec<Sta
 
 /// CharSections → the selectable keys, rows without flag `0x1` (`SECTION_FLAG_UNAVAILABLE`): the
 /// domain vmangos's `GetCharSectionEntry` searches.
-fn load_available_sections(chain: &mut Chain) -> Result<HashSet<SectionKey>> {
+fn load_available_sections(chain: &Chain) -> Result<HashSet<SectionKey>> {
     let bytes = chain
         .read_file(CHAR_SECTIONS)
         .with_context(|| format!("reading {CHAR_SECTIONS}"))?;
@@ -538,7 +538,7 @@ fn load_available_sections(chain: &mut Chain) -> Result<HashSet<SectionKey>> {
 }
 
 /// CharacterFacialHairStyles → (race, sex) → variations, keyed on cols 0/1/2 as `0x478740` does.
-fn load_facial_hair_styles(chain: &mut Chain) -> Result<HashMap<(u8, u8), HashSet<u8>>> {
+fn load_facial_hair_styles(chain: &Chain) -> Result<HashMap<(u8, u8), HashSet<u8>>> {
     let bytes = chain
         .read_file(CHAR_FACIAL_HAIR_STYLES)
         .with_context(|| format!("reading {CHAR_FACIAL_HAIR_STYLES}"))?;

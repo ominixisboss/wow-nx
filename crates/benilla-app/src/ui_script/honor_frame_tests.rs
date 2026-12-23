@@ -272,7 +272,7 @@ fn a_kill_repaints_the_session_but_not_the_week() {
 #[test]
 fn the_real_global_strings_name_the_rank() {
     let data = benilla_formats::wow_data_or_skip!();
-    let mut chain = benilla_formats::open_chain(&data).expect("open chain");
+    let chain = benilla_formats::open_chain(&data).expect("open chain");
     let src = chain
         .read_file("Interface\\FrameXML\\GlobalStrings.lua")
         .expect("GlobalStrings.lua in the chain");

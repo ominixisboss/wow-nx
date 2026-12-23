@@ -24,7 +24,7 @@ use bevy::shader::ShaderRef;
 use crate::dev_state::DebugState;
 use crate::lighting::WowLighting;
 use crate::view::WorldCamera;
-use benilla_assets::AssetSet;
+use benilla_assets::{materials::label_material_pipelines, AssetSet};
 
 /// The unlit gradient sky; the `StandardMaterial` shell only supplies `unlit` and no culling.
 pub type SkyMaterial = ExtendedMaterial<StandardMaterial, SkyExt>;
@@ -75,6 +75,7 @@ impl MaterialExtension for SkyExt {
         _layout: &MeshVertexBufferLayoutRef,
         _key: MaterialExtensionKey<Self>,
     ) -> Result<(), SpecializedMeshPipelineError> {
+        label_material_pipelines(descriptor, "sky");
         if let Some(depth) = descriptor.depth_stencil.as_mut() {
             depth.depth_write_enabled = false;
         }

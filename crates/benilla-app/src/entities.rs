@@ -15,7 +15,7 @@ use bevy::ecs::system::ScheduleSystem;
 use bevy::prelude::*;
 
 use crate::net::NetEntity;
-use benilla_assets::{AssetSet, LockRecover, WorldAssets};
+use benilla_assets::{AssetSet, WorldAssets};
 use benilla_world::model_fade::apply_render_fade;
 use benilla_world::schedule::WorldStage;
 
@@ -854,8 +854,8 @@ fn setup_entities(
     let Some(world_assets) = world_assets else {
         return;
     };
-    let mut chain = world_assets.chain.lock_recover();
-    match load_creature_catalog(&mut chain) {
+    let chain = world_assets.chain.as_ref();
+    match load_creature_catalog(chain) {
         Ok(catalog) => {
             info!(
                 "creature catalog: {} display entries, {} character-model NPC appearances",
@@ -869,7 +869,7 @@ fn setup_entities(
         }
         Err(e) => warn!("creature catalog unavailable, NPCs stay cubes: {e:#}"),
     }
-    match load_gameobject_catalog(&mut chain) {
+    match load_gameobject_catalog(chain) {
         Ok(catalog) => {
             info!("gameobject catalog: {} display entries", catalog.len());
             commands.insert_resource(GameObjects {
@@ -879,7 +879,7 @@ fn setup_entities(
         }
         Err(e) => warn!("gameobject catalog unavailable, GameObjects stay cubes: {e:#}"),
     }
-    match benilla_formats::load_lock_catalog(&mut chain) {
+    match benilla_formats::load_lock_catalog(chain) {
         Ok(catalog) => {
             info!("lock catalog: {} locks", catalog.len());
             commands.insert_resource(crate::go_templates::Locks(catalog));
@@ -887,7 +887,7 @@ fn setup_entities(
         // Without lock data every GameObject reads as lockless: a right-click sends USE.
         Err(e) => warn!("lock catalog unavailable, GameObjects treated as lockless: {e:#}"),
     }
-    match benilla_formats::load_lock_type_catalog(&mut chain) {
+    match benilla_formats::load_lock_type_catalog(chain) {
         Ok(catalog) => {
             info!(
                 "lock-type catalog: {} cursor-bearing lock kinds",
@@ -899,8 +899,8 @@ fn setup_entities(
         Err(e) => warn!("lock-type catalog unavailable, GO cursors fall back to Interact: {e:#}"),
     }
     match (
-        benilla_formats::load_pet_personalities(&mut chain),
-        benilla_formats::load_pet_loyalty_names(&mut chain),
+        benilla_formats::load_pet_personalities(chain),
+        benilla_formats::load_pet_loyalty_names(chain),
     ) {
         (Ok(personalities), Ok(loyalty)) => {
             info!(
@@ -921,8 +921,8 @@ fn setup_entities(
         ),
     }
     match (
-        benilla_formats::load_creature_families(&mut chain),
-        benilla_formats::load_pet_food_names(&mut chain),
+        benilla_formats::load_creature_families(chain),
+        benilla_formats::load_pet_food_names(chain),
     ) {
         (Ok(families), Ok(foods)) => {
             info!(
@@ -941,28 +941,28 @@ fn setup_entities(
     }
     // The unit tooltip's studied-creature block: without `Resistances.dbc` the armor line reads
     // the reference's no-school slot, and without `CreatureSpellData.dbc` no ability line shows.
-    let armor_school = benilla_formats::load_armor_school(&mut chain)
+    let armor_school = benilla_formats::load_armor_school(chain)
         .map_err(|e| warn!("Resistances.dbc unavailable, no armor school: {e:#}"))
         .ok()
         .flatten();
-    let pet_spells = benilla_formats::load_creature_spell_data(&mut chain)
+    let pet_spells = benilla_formats::load_creature_spell_data(chain)
         .map_err(|e| warn!("CreatureSpellData.dbc unavailable, no pet abilities: {e:#}"))
         .ok();
     commands.insert_resource(crate::ui_unit::tooltip_facts::StudyTables {
         armor_school,
         pet_spells,
     });
-    match CharacterGeosets::load(&mut chain) {
+    match CharacterGeosets::load(chain) {
         Ok(geosets) => commands.insert_resource(Characters(geosets)),
         Err(e) => warn!("character geosets unavailable, players show every geoset: {e:#}"),
     }
-    match CharSections::load(&mut chain) {
+    match CharSections::load(chain) {
         Ok(sections) => {
             commands.insert_resource(SkinSections::new(sections, world_assets.chain.clone()))
         }
         Err(e) => warn!("char sections unavailable, player bodies stay untextured: {e:#}"),
     }
-    match CharCreateCatalog::load(&mut chain) {
+    match CharCreateCatalog::load(chain) {
         Ok(catalog) => {
             if let Some(e) = catalog.name_gen_error() {
                 warn!("NameGen.dbc unavailable, the create screen's random name is empty: {e}");
@@ -971,10 +971,10 @@ fn setup_entities(
         }
         Err(e) => warn!("char-create catalog unavailable, the create screen is disabled: {e:#}"),
     }
-    match load_item_display_catalog(&mut chain) {
+    match load_item_display_catalog(chain) {
         Ok(catalog) => {
             info!("item display catalog: {} entries", catalog.len());
-            let races = benilla_formats::load_chr_races(&mut chain)
+            let races = benilla_formats::load_chr_races(chain)
                 .map_err(|e| warn!("ChrRaces.dbc unavailable, no helm shows: {e:#}"))
                 .unwrap_or_default();
             commands.insert_resource(ItemDisplays {
@@ -985,7 +985,7 @@ fn setup_entities(
         }
         Err(e) => warn!("item displays unavailable, units hold nothing: {e:#}"),
     }
-    match benilla_formats::load_item_visual_catalog(&mut chain) {
+    match benilla_formats::load_item_visual_catalog(chain) {
         Ok(visuals) => {
             info!("item visual catalog: {} glow rows", visuals.len());
             commands.insert_resource(ItemGlows::new(visuals));
@@ -993,7 +993,7 @@ fn setup_entities(
         Err(e) => warn!("item visuals unavailable, weapons never glow: {e:#}"),
     }
     // `SpellItemEnchantment`: the enchant glow and the tooltip's enchant line.
-    match benilla_formats::load_enchant_catalog(&mut chain) {
+    match benilla_formats::load_enchant_catalog(chain) {
         Ok(enchants) => {
             info!(
                 "enchant catalog: {} named, {} carrying a glow",
@@ -1005,7 +1005,7 @@ fn setup_entities(
         Err(e) => warn!("enchants unavailable: no enchant glow, no enchant line: {e:#}"),
     }
     // `ItemRandomProperties`: a random suffix's name and its enchant slots 2..6.
-    match benilla_formats::load_random_property_catalog(&mut chain) {
+    match benilla_formats::load_random_property_catalog(chain) {
         Ok(props) => {
             info!("random-property catalog: {} suffix rows", props.len());
             commands.insert_resource(crate::items::RandomProperties::new(props));
@@ -1014,31 +1014,31 @@ fn setup_entities(
             warn!("random properties unavailable: no item name suffix, no suffix line: {e:#}")
         }
     }
-    match benilla_formats::load_durability_tables(&mut chain) {
+    match benilla_formats::load_durability_tables(chain) {
         Ok(tables) => commands.insert_resource(crate::ui_merchant::RepairTables(tables)),
         Err(e) => warn!("durability tables unavailable, repair costs show 0: {e:#}"),
     }
-    match benilla_formats::load_bank_bag_slot_prices(&mut chain) {
+    match benilla_formats::load_bank_bag_slot_prices(chain) {
         Ok(prices) => commands.insert_resource(crate::ui_bank::BankPrices(prices)),
         Err(e) => warn!("bank bag slot prices unavailable, the purchase row shows 0: {e:#}"),
     }
-    match benilla_formats::load_stable_slot_prices(&mut chain) {
+    match benilla_formats::load_stable_slot_prices(chain) {
         Ok(prices) => commands.insert_resource(crate::ui_stable::StableSlotPrices(prices)),
         Err(e) => warn!("stable slot prices unavailable, the purchase row shows 0: {e:#}"),
     }
-    match benilla_formats::load_stationery_catalog(&mut chain) {
+    match benilla_formats::load_stationery_catalog(chain) {
         Ok(catalog) => commands.insert_resource(crate::ui_mail::Stationery(catalog)),
         Err(e) => warn!("stationery catalog unavailable, mail has no paper or texture: {e:#}"),
     }
-    match benilla_formats::load_packages(&mut chain) {
+    match benilla_formats::load_packages(chain) {
         Ok(rows) => commands.insert_resource(crate::ui_mail::Packages(rows)),
         Err(e) => warn!("mail packages unavailable, GetNumPackages answers 0: {e:#}"),
     }
-    match benilla_formats::load_mail_templates(&mut chain) {
+    match benilla_formats::load_mail_templates(chain) {
         Ok(rows) => commands.insert_resource(crate::ui_mail::MailTemplates(rows)),
         Err(e) => warn!("mail templates unavailable, a template letter has no body: {e:#}"),
     }
-    match benilla_formats::load_page_text_material_catalog(&mut chain) {
+    match benilla_formats::load_page_text_material_catalog(chain) {
         Ok(catalog) => commands.insert_resource(crate::ui_item_text::PageMaterials(catalog)),
         Err(e) => warn!("page text materials unavailable, books read on parchment: {e:#}"),
     }

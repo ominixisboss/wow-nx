@@ -950,7 +950,7 @@ mod tests {
     #[test]
     fn a_welded_billboard_bone_still_reaches_the_palette_with_its_arm() {
         let data = benilla_formats::wow_data_or_skip!();
-        let mut chain = benilla_formats::open_chain(&data).expect("open chain");
+        let chain = benilla_formats::open_chain(&data).expect("open chain");
         let path = "Item\\ObjectComponents\\Shoulder\\LShoulder_Plate_PVPAlliance_A_01.m2";
         let bytes = chain.read_file(path).expect("read the pauldron");
         let raw = benilla_formats::parse_m2_skeleton(&bytes).expect("parse its skeleton");
@@ -983,7 +983,7 @@ mod tests {
     #[test]
     fn the_riding_horse_seat_bone_carries_the_root_basis_arm() {
         let data = benilla_formats::wow_data_or_skip!();
-        let mut chain = benilla_formats::open_chain(&data).expect("open chain");
+        let chain = benilla_formats::open_chain(&data).expect("open chain");
         let bytes = chain
             .read_file("Creature\\RidingHorse\\RidingHorse.m2")
             .expect("read the horse");

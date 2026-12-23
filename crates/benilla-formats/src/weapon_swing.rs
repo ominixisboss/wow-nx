@@ -38,7 +38,7 @@ fn schema() -> Schema {
 }
 
 /// Read `WeaponSwingSounds2.dbc` off the patch chain into the reference's cache shape.
-pub fn load_weapon_swing_catalog(chain: &mut Chain) -> Result<WeaponSwingCatalog> {
+pub fn load_weapon_swing_catalog(chain: &Chain) -> Result<WeaponSwingCatalog> {
     let bytes = chain
         .read_file("DBFilesClient\\WeaponSwingSounds2.dbc")
         .context("reading WeaponSwingSounds2.dbc")?;

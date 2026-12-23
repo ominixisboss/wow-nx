@@ -153,7 +153,7 @@ fn schema() -> Schema {
 }
 
 /// Load `ChrRaces.dbc`'s read columns from the patch chain, names at the chain's locale.
-pub fn load_chr_races(chain: &mut Chain) -> Result<ChrRaces> {
+pub fn load_chr_races(chain: &Chain) -> Result<ChrRaces> {
     let bytes = chain
         .read_file(CHR_RACES)
         .with_context(|| format!("reading {CHR_RACES}"))?;

@@ -38,7 +38,7 @@ fn schema() -> Schema {
 }
 
 /// The rows in file order.
-pub fn load_lfg_dungeons(chain: &mut Chain) -> Result<Vec<LfgDungeon>> {
+pub fn load_lfg_dungeons(chain: &Chain) -> Result<Vec<LfgDungeon>> {
     let bytes = chain
         .read_file(LFG_DUNGEONS)
         .with_context(|| format!("reading {LFG_DUNGEONS}"))?;

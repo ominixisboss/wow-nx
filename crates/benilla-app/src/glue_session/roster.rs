@@ -160,14 +160,12 @@ impl IntroEyes<'_> {
     /// reference loads the shot's model (`0x46c36c`); `None` where the tables or the file are
     /// missing.
     fn eye(&self, race: u8) -> Option<[f32; 3]> {
-        use benilla_assets::LockRecover;
         let (races, cinematics, assets) = (
             self.races.as_deref()?,
             self.cinematics.as_deref()?,
             self.assets.as_deref()?,
         );
-        let mut chain = assets.chain.lock_recover();
-        benilla_formats::first_login_eye(&mut chain, &cinematics.0, &races.0, race)
+        benilla_formats::first_login_eye(assets.chain.as_ref(), &cinematics.0, &races.0, race)
     }
 }
 

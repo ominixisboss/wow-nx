@@ -275,12 +275,8 @@ impl SoundOutput {
 pub(crate) struct Materials(pub(crate) benilla_formats::MaterialCatalog);
 
 fn load_materials(mut commands: Commands, assets: Option<Res<benilla_assets::WorldAssets>>) {
-    use benilla_assets::LockRecover;
     let Some(assets) = assets else { return };
-    let loaded = {
-        let mut chain = assets.chain.lock_recover();
-        benilla_formats::load_material_catalog(&mut chain)
-    };
+    let loaded = benilla_formats::load_material_catalog(assets.chain.as_ref());
     match loaded {
         Ok(cat) => {
             info!("sound: {} material rows", cat.len());

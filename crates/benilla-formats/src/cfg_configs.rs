@@ -59,7 +59,7 @@ fn cfg_configs_schema() -> Schema {
 }
 
 /// Every row of `Cfg_Configs.dbc`.
-pub fn load_realm_configs(chain: &mut Chain) -> Result<RealmConfigs> {
+pub fn load_realm_configs(chain: &Chain) -> Result<RealmConfigs> {
     let bytes = chain
         .read_file(CFG_CONFIGS)
         .with_context(|| format!("reading {CFG_CONFIGS}"))?;

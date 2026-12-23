@@ -9,7 +9,7 @@ use crate::terrain_stream::SPAWN_XY;
 use crate::view::WorldCamera;
 use crate::world_map::CurrentMap;
 use benilla_assets::coords::bevy_to_wow;
-use benilla_assets::{LockRecover, WorldAssets};
+use benilla_assets::WorldAssets;
 use benilla_formats::{Atmosphere, LightCatalog};
 
 use super::{daynight, quantize_glow, ClockSource, GameClock, LightSampler, WowLighting};
@@ -91,8 +91,8 @@ pub(super) fn setup_lighting(
     let Some(world_assets) = world_assets else {
         return;
     };
-    let mut chain = world_assets.chain.lock_recover();
-    let catalog = match LightCatalog::load(&mut chain) {
+    let chain = world_assets.chain.as_ref();
+    let catalog = match LightCatalog::load(chain) {
         Ok(cat) => Some(cat),
         Err(e) => {
             warn!("Light.dbc unavailable, using neutral daytime lighting: {e:#}");

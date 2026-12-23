@@ -49,7 +49,7 @@ pub struct M2Bounds {
 }
 
 /// Read an M2's bounds from the chain, by model or doodad (`.mdx`/`.mdl`) path.
-pub fn load_m2_bounds(chain: &mut Chain, raw_path: &str) -> Result<M2Bounds> {
+pub fn load_m2_bounds(chain: &Chain, raw_path: &str) -> Result<M2Bounds> {
     let path = model_name(raw_path);
     let bytes = chain
         .read_file(&path)

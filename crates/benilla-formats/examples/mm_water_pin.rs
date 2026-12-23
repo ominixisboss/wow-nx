@@ -62,7 +62,7 @@ fn main() -> anyhow::Result<()> {
     let r: f32 = a.get(3).map_or(60.0, |s| s.parse().unwrap());
 
     let data = benilla_formats::wow_data().unwrap();
-    let mut chain = benilla_formats::open_chain(&data)?;
+    let chain = benilla_formats::open_chain(&data)?;
     let (tc, tr) = benilla_formats::world_to_tile(pin[0], pin[1]);
     let bytes = chain.read_file(&format!("World\\Maps\\Azeroth\\Azeroth_{tc}_{tr}.adt"))?;
     let benilla_adt::ParsedAdt::Root(adt) = benilla_adt::parse_adt(&mut Cursor::new(&*bytes))?;

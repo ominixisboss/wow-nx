@@ -43,7 +43,7 @@ impl SpellRadiusCatalog {
 }
 
 /// Load `SpellRadius.dbc` off the patch chain.
-pub fn load_spell_radii(chain: &mut Chain) -> Result<SpellRadiusCatalog> {
+pub fn load_spell_radii(chain: &Chain) -> Result<SpellRadiusCatalog> {
     let bytes = chain
         .read_file("DBFilesClient\\SpellRadius.dbc")
         .context("reading SpellRadius.dbc")?;

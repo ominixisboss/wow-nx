@@ -79,7 +79,7 @@ fn schema() -> Schema {
 }
 
 /// Load `LockType.dbc` from the patch chain into a [`LockTypeCatalog`].
-pub fn load_lock_type_catalog(chain: &mut Chain) -> Result<LockTypeCatalog> {
+pub fn load_lock_type_catalog(chain: &Chain) -> Result<LockTypeCatalog> {
     let bytes = chain
         .read_file(LOCK_TYPE)
         .with_context(|| format!("reading {LOCK_TYPE}"))?;

@@ -5,7 +5,6 @@ use benilla_assets::MapCatalogRes;
 use benilla_formats::load_map_catalog;
 use bevy::prelude::*;
 
-use benilla_assets::LockRecover;
 use benilla_assets::{AssetSet, WorldAssets};
 
 /// The map before the server names one: Eastern Kingdoms (`Map.dbc` id 0).
@@ -73,8 +72,8 @@ fn load_world_map(mut commands: Commands, world_assets: Option<Res<WorldAssets>>
     let Some(world_assets) = world_assets else {
         return;
     };
-    let mut chain = world_assets.chain.lock_recover();
-    match load_map_catalog(&mut chain) {
+    let chain = world_assets.chain.as_ref();
+    match load_map_catalog(chain) {
         Ok(c) => {
             info!("Map.dbc: {} maps catalogued", c.len());
             commands.insert_resource(MapCatalogRes(c));

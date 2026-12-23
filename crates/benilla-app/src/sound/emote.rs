@@ -12,7 +12,7 @@ use crate::entities::{AttachPoints, Creatures};
 use crate::net::{EmoteKind, EmoteMessage, ObjectStore, SelfGuid};
 use crate::spell::group_relation::GroupRoster;
 use crate::ui_social::SocialState;
-use benilla_assets::{AssetSet, LockRecover, WorldAssets};
+use benilla_assets::{AssetSet, WorldAssets};
 use benilla_world::schedule::WorldStage;
 
 use super::kit::{
@@ -73,10 +73,7 @@ impl EmoteSounds {
 
 fn load_emote_sounds(mut commands: Commands, assets: Option<Res<WorldAssets>>) {
     let Some(assets) = assets else { return };
-    let loaded = {
-        let mut chain = assets.chain.lock_recover();
-        benilla_formats::load_emote_sound_catalog(&mut chain)
-    };
+    let loaded = benilla_formats::load_emote_sound_catalog(assets.chain.as_ref());
     match loaded {
         Ok(cat) => {
             info!("sound: {} emote commands", cat.len());

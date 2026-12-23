@@ -8,7 +8,7 @@
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 
-use benilla_assets::{LockRecover, LooseOpen, WorldAssets};
+use benilla_assets::{LooseOpen, WorldAssets};
 use benilla_formats::{
     load_loading_screen_taxi_splines, load_taxi_path_nodes, load_world_map_continent_catalog,
     LoadingScreenTaxiSplines, Route, RouteQuad, TaxiLegTable, WorldMapContinentCatalog,
@@ -34,13 +34,13 @@ pub(super) fn setup_transfer_routes(mut commands: Commands, assets: Option<Res<W
     let Some(assets) = assets else {
         return;
     };
-    let mut chain = assets.chain.lock_recover();
+    let chain = assets.chain.as_ref();
     let tables = (|| {
-        let nodes = load_taxi_path_nodes(&mut chain)?;
+        let nodes = load_taxi_path_nodes(chain)?;
         anyhow::Ok(TransferRoutes {
             legs: TaxiLegTable::build(&nodes),
-            splines: load_loading_screen_taxi_splines(&mut chain)?,
-            continents: load_world_map_continent_catalog(&mut chain)?,
+            splines: load_loading_screen_taxi_splines(chain)?,
+            continents: load_world_map_continent_catalog(chain)?,
         })
     })();
     match tables {

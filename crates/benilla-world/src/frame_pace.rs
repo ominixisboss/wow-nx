@@ -61,13 +61,17 @@ impl Default for FramePacer {
 
 impl FramePacer {
     /// The refresh period this stream looks like, the window's median, or `None` when too few
-    /// deltas sit on it to look vsync'd.
+    /// deltas sit on it to look vsync'd. The window is copied to the stack: the pace runs every
+    /// frame and allocates nothing.
     fn cadence(&self) -> Option<f64> {
         if self.hist.len() < WINDOW {
             return None;
         }
-        let v: Vec<f64> = self.hist.iter().copied().collect();
-        on_cadence(&v)
+        let mut v = [0.0; WINDOW];
+        for (slot, d) in v.iter_mut().zip(&self.hist) {
+            *slot = *d;
+        }
+        on_cadence(&mut v)
     }
 
     /// Snaps `raw` to the presentation cadence, carrying the remainder; a stream that is not
@@ -135,9 +139,9 @@ impl FramePacer {
     }
 }
 
-/// The median of `v` when at least [`TIGHT_SHARE`] of it sits within [`TIGHT`] of it.
-fn on_cadence(v: &[f64]) -> Option<f64> {
-    let mut v = v.to_vec();
+/// The median of `v` when at least [`TIGHT_SHARE`] of it sits within [`TIGHT`] of it. Sorts `v`
+/// in place.
+fn on_cadence(v: &mut [f64]) -> Option<f64> {
     v.sort_by(f64::total_cmp);
     let period = v[v.len() / 2];
     if period <= 0.0 {

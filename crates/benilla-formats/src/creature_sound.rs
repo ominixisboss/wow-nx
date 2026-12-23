@@ -104,7 +104,7 @@ fn cmd_schema() -> Schema {
 }
 
 /// Read the three tables off the patch chain into the joined catalog.
-pub fn load_creature_voice_catalog(chain: &mut Chain) -> Result<CreatureVoiceCatalog> {
+pub fn load_creature_voice_catalog(chain: &Chain) -> Result<CreatureVoiceCatalog> {
     let bytes = chain
         .read_file("DBFilesClient\\CreatureSoundData.dbc")
         .context("reading CreatureSoundData.dbc")?;

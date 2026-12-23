@@ -5,7 +5,7 @@ use benilla_assets::ModelAnimations;
 use benilla_formats::AnimDataCatalog;
 use bevy::prelude::*;
 
-use benilla_assets::{LockRecover, WorldAssets};
+use benilla_assets::WorldAssets;
 
 use super::{find_resolved, select, AnimDriver, Wielded};
 
@@ -312,10 +312,7 @@ pub(crate) struct AnimData(pub(crate) benilla_formats::AnimDataCatalog);
 /// Load `AnimationData.dbc` off the patch chain at startup.
 pub(super) fn load_anim_data(mut commands: Commands, assets: Option<Res<WorldAssets>>) {
     let Some(assets) = assets else { return };
-    let loaded = {
-        let mut chain = assets.chain.lock_recover();
-        benilla_formats::load_anim_data_catalog(&mut chain)
-    };
+    let loaded = { benilla_formats::load_anim_data_catalog(assets.chain.as_ref()) };
     match loaded {
         Ok(cat) => {
             info!("anim: {} AnimationData policy rows", cat.len());

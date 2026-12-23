@@ -16,7 +16,7 @@ use super::probes::ProbeClock;
 use crate::net::{ClientCommand, Guid, NetEntity, ObjectStore, SelfPlayer};
 use crate::player::Player;
 use crate::ui_taxi::TaxiState;
-use benilla_assets::{LockRecover, WorldAssets};
+use benilla_assets::WorldAssets;
 
 /// The flight under test: Stormwind (node 2) to Sentinel Hill (node 4), TaxiPath 6.
 const SRC_NODE: u32 = 2;
@@ -105,12 +105,12 @@ fn load_expectations(mut probe: ResMut<TaxiProbe>, world_assets: Option<Res<Worl
     let Some(world_assets) = world_assets else {
         return;
     };
-    let mut chain = world_assets.chain.lock_recover();
-    match load_taxi_nodes(&mut chain) {
+    let chain = world_assets.chain.as_ref();
+    match load_taxi_nodes(chain) {
         Ok(nodes) => probe.expect.dest_pos = nodes.get(DEST_NODE).map(|n| n.pos),
         Err(e) => warn!("PROBE taxi: TaxiNodes.dbc unavailable ({e:#}) — arrival check off"),
     }
-    match load_taxi_path_nodes(&mut chain) {
+    match load_taxi_path_nodes(chain) {
         Ok(paths) => {
             probe.expect.path_len = paths.path(TAXI_PATH).map(|nodes| {
                 nodes

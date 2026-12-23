@@ -2047,7 +2047,7 @@ mod tests {
     fn every_texture_the_stock_interface_loads_opens() {
         let data = benilla_formats::wow_data_or_skip!();
         let probe = |s: &mut UiScript| {
-            let chain = std::sync::Mutex::new(benilla_formats::open_chain(&data).expect("chain"));
+            let chain = benilla_formats::open_chain(&data).expect("chain");
             let loose = benilla_assets::LooseFiles::install();
             s.set_texture_probe(Box::new(move |path| {
                 benilla_assets::sprite_found(&chain, &loose, path)
@@ -2081,7 +2081,7 @@ mod tests {
     fn every_font_file_the_stock_interface_loads_opens() {
         let data = benilla_formats::wow_data_or_skip!();
         let probe = |s: &mut UiScript| {
-            let chain = std::sync::Mutex::new(benilla_formats::open_chain(&data).expect("chain"));
+            let chain = benilla_formats::open_chain(&data).expect("chain");
             let loose = benilla_assets::LooseFiles::install();
             s.set_font_probe(Box::new(move |path| {
                 super::super::lifecycle::font_found(&chain, &loose, path)

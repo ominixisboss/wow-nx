@@ -160,7 +160,7 @@ pub(crate) fn le_f32(b: &[u8], o: usize) -> f32 {
 }
 
 /// Load a GameObject display model by path: a `.wmo` through [`load_wmo`], anything else as an M2.
-pub fn load_object_model(chain: &mut Chain, raw_path: &str) -> Result<Vec<RenderSubmesh>> {
+pub fn load_object_model(chain: &Chain, raw_path: &str) -> Result<Vec<RenderSubmesh>> {
     if raw_path.to_ascii_lowercase().ends_with(".wmo") {
         load_wmo(chain, raw_path)
     } else {

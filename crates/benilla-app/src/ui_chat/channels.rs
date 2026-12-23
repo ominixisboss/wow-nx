@@ -8,7 +8,6 @@
 
 use bevy::prelude::*;
 
-use benilla_assets::LockRecover;
 use benilla_formats::ChatChannelsCatalog;
 
 use crate::area::AreaTableRes;
@@ -138,10 +137,7 @@ pub(super) fn load_chat_channels(
     assets: Option<Res<benilla_assets::WorldAssets>>,
 ) {
     let Some(assets) = assets else { return };
-    let loaded = {
-        let mut chain = assets.chain.lock_recover();
-        benilla_formats::load_chat_channels_catalog(&mut chain)
-    };
+    let loaded = benilla_formats::load_chat_channels_catalog(assets.chain.as_ref());
     match loaded {
         Ok(cat) => {
             info!("chat: {} ChatChannels rows", cat.rows().len());

@@ -61,7 +61,7 @@ impl ShapeshiftForm {
 /// Load `SpellShapeshiftForm.dbc` by form id. The bonus bar is data, not a stance switch:
 /// `GetBonusBarOffset` (`0x4e7620`) returns what the `UPDATE_BONUS_ACTIONBAR` handler (`0x4e4fc0`)
 /// read from column 1 for the player's form. `flags1` feeds the form gate (`0x612480`).
-pub fn load_shapeshift_forms(chain: &mut Chain) -> Result<HashMap<u32, ShapeshiftForm>> {
+pub fn load_shapeshift_forms(chain: &Chain) -> Result<HashMap<u32, ShapeshiftForm>> {
     let bytes = chain
         .read_file(SHAPESHIFT_FORM)
         .context("reading SpellShapeshiftForm.dbc")?;

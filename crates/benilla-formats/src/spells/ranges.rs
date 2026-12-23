@@ -251,7 +251,7 @@ const SPELL_RANGE: &str = "DBFilesClient\\SpellRange.dbc";
 const SPELL_RANGE_FIELDS: usize = 22;
 
 /// Load `SpellRange.dbc` off the patch chain.
-pub fn load_spell_ranges(chain: &mut Chain) -> Result<SpellRangeCatalog> {
+pub fn load_spell_ranges(chain: &Chain) -> Result<SpellRangeCatalog> {
     let bytes = chain
         .read_file(SPELL_RANGE)
         .context("reading SpellRange.dbc")?;

@@ -36,7 +36,7 @@ fn schema(name: &str) -> Schema {
     s
 }
 
-fn load(chain: &mut Chain, path: &str, name: &str) -> Result<Vec<FilterPattern>> {
+fn load(chain: &Chain, path: &str, name: &str) -> Result<Vec<FilterPattern>> {
     let bytes = chain
         .read_file(path)
         .with_context(|| format!("reading {name}.dbc"))?;
@@ -57,23 +57,23 @@ fn load(chain: &mut Chain, path: &str, name: &str) -> Result<Vec<FilterPattern>>
 }
 
 /// `ChatProfanity.dbc`, the masker's list, in file order.
-pub fn load_chat_profanity(chain: &mut Chain) -> Result<Vec<FilterPattern>> {
+pub fn load_chat_profanity(chain: &Chain) -> Result<Vec<FilterPattern>> {
     load(chain, CHAT_PROFANITY, "ChatProfanity")
 }
 
 /// `SpamMessages.dbc`, the spam predicate's list, in file order. The reference then scans a
 /// second list the server can push (SMSG `0x332`, handler `0x49e6e0`); vmangos never sends one.
-pub fn load_spam_messages(chain: &mut Chain) -> Result<Vec<FilterPattern>> {
+pub fn load_spam_messages(chain: &Chain) -> Result<Vec<FilterPattern>> {
     load(chain, SPAM_MESSAGES, "SpamMessages")
 }
 
 /// `NamesProfanity.dbc`, the name check's first list (`0x6c9910`), in file order.
-pub fn load_names_profanity(chain: &mut Chain) -> Result<Vec<FilterPattern>> {
+pub fn load_names_profanity(chain: &Chain) -> Result<Vec<FilterPattern>> {
     load(chain, NAMES_PROFANITY, "NamesProfanity")
 }
 
 /// `NamesReserved.dbc`, the name check's third list (`0x6c99e8`), in file order.
-pub fn load_names_reserved(chain: &mut Chain) -> Result<Vec<FilterPattern>> {
+pub fn load_names_reserved(chain: &Chain) -> Result<Vec<FilterPattern>> {
     load(chain, NAMES_RESERVED, "NamesReserved")
 }
 

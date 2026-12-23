@@ -2204,7 +2204,7 @@ fn both_dock_tabs_exist_and_select_their_window() {
 #[test]
 fn the_dock_tab_labels_come_from_the_install() {
     let data = benilla_formats::wow_data_or_skip!();
-    let mut chain = benilla_formats::open_chain(&data).expect("open chain");
+    let chain = benilla_formats::open_chain(&data).expect("open chain");
     let src = chain
         .read_file("Interface\\FrameXML\\GlobalStrings.lua")
         .expect("GlobalStrings.lua in the chain");

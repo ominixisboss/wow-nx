@@ -100,7 +100,7 @@ fn schema() -> Schema {
 }
 
 /// Read `AreaPOI.dbc` off the patch chain into an [`AreaPoiCatalog`].
-pub fn load_area_poi_catalog(chain: &mut Chain) -> Result<AreaPoiCatalog> {
+pub fn load_area_poi_catalog(chain: &Chain) -> Result<AreaPoiCatalog> {
     let bytes = chain.read_file(AREA_POI).context("reading AreaPOI.dbc")?;
     let rs = parse(&bytes, schema(), "AreaPOI")?;
     let locale = chain.locale();

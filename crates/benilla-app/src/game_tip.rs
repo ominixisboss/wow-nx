@@ -464,9 +464,8 @@ fn drive_game_tip(
 /// `GameTips.dbc`, loaded once off the patch chain with no reload path, as the reference does.
 fn load_game_tips(mut tips: ResMut<GameTips>, assets: Option<Res<benilla_assets::WorldAssets>>) {
     let Some(assets) = assets else { return };
-    use benilla_assets::LockRecover;
-    let mut chain = assets.chain.lock_recover();
-    match benilla_formats::load_game_tips(&mut chain) {
+    let chain = assets.chain.as_ref();
+    match benilla_formats::load_game_tips(chain) {
         Ok(cat) => {
             info!("loading screen: {} game tips", cat.len());
             tips.catalog = cat;

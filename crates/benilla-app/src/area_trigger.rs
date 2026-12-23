@@ -20,7 +20,7 @@ use bevy::prelude::*;
 
 use crate::net::{ClientCommand, NetCommands, ObjectStore, SelfPlayer};
 use crate::player::Player;
-use benilla_assets::{AssetSet, LockRecover, WorldAssets};
+use benilla_assets::{AssetSet, WorldAssets};
 use benilla_world::schedule::WorldStage;
 use benilla_world::world_map::CurrentMap;
 
@@ -74,8 +74,8 @@ impl Plugin for AreaTriggerPlugin {
 
 fn load_area_triggers(mut commands: Commands, assets: Option<Res<WorldAssets>>) {
     let Some(assets) = assets else { return };
-    let mut chain = assets.chain.lock_recover();
-    match benilla_formats::load_area_trigger_catalog(&mut chain) {
+    let chain = assets.chain.as_ref();
+    match benilla_formats::load_area_trigger_catalog(chain) {
         Ok(cat) => {
             info!("area_trigger: {} triggers", cat.len());
             commands.insert_resource(AreaTriggers(cat));

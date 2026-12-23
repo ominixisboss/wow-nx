@@ -586,7 +586,7 @@ fn skill_line_category_schema() -> Schema {
 }
 
 /// `SkillLineCategory.dbc`; an unreadable file gives an empty map and the pane one flat group.
-fn load_categories(chain: &mut Chain) -> HashMap<u32, (String, u32)> {
+fn load_categories(chain: &Chain) -> HashMap<u32, (String, u32)> {
     let mut map = HashMap::new();
     let locale = chain.locale();
     let Ok(bytes) = chain.read_file(SKILL_LINE_CATEGORY) else {
@@ -617,7 +617,7 @@ fn skill_race_class_info_schema() -> Schema {
 }
 
 /// `SkillRaceClassInfo.dbc` rows by skill line; an unreadable file gives an empty map.
-fn load_race_class_info(chain: &mut Chain) -> HashMap<u32, Vec<SrciRow>> {
+fn load_race_class_info(chain: &Chain) -> HashMap<u32, Vec<SrciRow>> {
     let mut map: HashMap<u32, Vec<SrciRow>> = HashMap::new();
     let bytes = match chain.read_file(SKILL_RACE_CLASS_INFO) {
         Ok(b) => b,
@@ -650,7 +650,7 @@ fn load_race_class_info(chain: &mut Chain) -> HashMap<u32, Vec<SrciRow>> {
 }
 
 /// Load the joined skill-line catalog off the patch chain.
-pub fn load_skill_line_catalog(chain: &mut Chain) -> Result<SkillLineCatalog> {
+pub fn load_skill_line_catalog(chain: &Chain) -> Result<SkillLineCatalog> {
     let icons = crate::dbc::load_spell_icon_map(chain)?;
 
     let sl_bytes = chain

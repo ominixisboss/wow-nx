@@ -7,7 +7,7 @@ use std::collections::HashMap;
 
 use bevy::prelude::*;
 
-use benilla_assets::{AssetSet, LockRecover, WorldAssets};
+use benilla_assets::{AssetSet, WorldAssets};
 use benilla_formats::{ChrClasses, ChrRaces};
 
 /// The parsed table; [`benilla_formats::ChrClasses`] documents the columns.
@@ -72,10 +72,7 @@ impl Plugin for ChrClassesPlugin {
 
 fn load_chr_classes(mut commands: Commands, assets: Option<Res<WorldAssets>>) {
     let Some(assets) = assets else { return };
-    let loaded = {
-        let mut chain = assets.chain.lock_recover();
-        benilla_formats::load_chr_classes(&mut chain)
-    };
+    let loaded = { benilla_formats::load_chr_classes(assets.chain.as_ref()) };
     match loaded {
         Ok(table) => commands.insert_resource(ChrClassTable(table)),
         Err(e) => warn!(
@@ -90,10 +87,10 @@ fn load_chr_classes(mut commands: Commands, assets: Option<Res<WorldAssets>>) {
 fn load_chr_races(mut commands: Commands, assets: Option<Res<WorldAssets>>) {
     let Some(assets) = assets else { return };
     let (loaded, teams) = {
-        let mut chain = assets.chain.lock_recover();
+        let chain = assets.chain.as_ref();
         (
-            benilla_formats::load_chr_races(&mut chain),
-            benilla_formats::load_race_pvp_teams(&mut chain),
+            benilla_formats::load_chr_races(chain),
+            benilla_formats::load_race_pvp_teams(chain),
         )
     };
     match loaded {

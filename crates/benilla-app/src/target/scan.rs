@@ -21,7 +21,7 @@ use crate::creature_anim::StartTarget;
 use crate::names::NameCache;
 use crate::net::{ClientCommand, Guid, GuidIndex, NetEntity, ObjectStore, SelfPlayer};
 use crate::query_cache::Ask;
-use benilla_assets::{LockRecover, WorldAssets};
+use benilla_assets::WorldAssets;
 
 use super::relations::{RelUnit, RelationWorld, Relations};
 use super::Selection;
@@ -178,8 +178,8 @@ pub(super) fn load_creature_types(mut commands: Commands, world_assets: Option<R
     let Some(world_assets) = world_assets else {
         return;
     };
-    let mut chain = world_assets.chain.lock_recover();
-    match benilla_formats::load_creature_type_table(&mut chain) {
+    let chain = world_assets.chain.as_ref();
+    match benilla_formats::load_creature_type_table(chain) {
         Ok(flags) => {
             info!("creature types: {} rows", flags.len());
             commands.insert_resource(CreatureTypes(flags));

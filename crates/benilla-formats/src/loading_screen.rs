@@ -40,7 +40,7 @@ fn schema() -> Schema {
 }
 
 /// Read LoadingScreens.dbc off the patch chain into a [`LoadingScreenCatalog`].
-pub fn load_loading_screens(chain: &mut Chain) -> Result<LoadingScreenCatalog> {
+pub fn load_loading_screens(chain: &Chain) -> Result<LoadingScreenCatalog> {
     let bytes = chain
         .read_file(LOADING_SCREENS)
         .with_context(|| format!("reading {LOADING_SCREENS}"))?;

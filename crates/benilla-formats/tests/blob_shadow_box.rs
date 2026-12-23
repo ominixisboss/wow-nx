@@ -6,7 +6,7 @@ use benilla_formats::{open_chain, parse_m2_animations};
 #[test]
 fn stand_box_extents_match_reference() {
     let data = benilla_formats::wow_data_or_skip!();
-    let mut chain = open_chain(&data).expect("open chain");
+    let chain = open_chain(&data).expect("open chain");
 
     // (model, Stand box dx, dy), measured off the real sequence records.
     let cases = [

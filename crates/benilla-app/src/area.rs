@@ -40,7 +40,7 @@ use bevy::prelude::*;
 use benilla_formats::{AreaTableCatalog, AreaTableRow};
 
 use crate::target::Factions;
-use benilla_assets::{AssetSet, LockRecover, WorldAssets};
+use benilla_assets::{AssetSet, WorldAssets};
 
 /// The shared `AreaTable.dbc` catalog, read by the world map and this module; absent if the DBC
 /// failed to read.
@@ -49,10 +49,7 @@ pub(crate) struct AreaTableRes(pub(crate) AreaTableCatalog);
 
 fn load_area_table(mut commands: Commands, assets: Option<Res<WorldAssets>>) {
     let Some(assets) = assets else { return };
-    let loaded = {
-        let mut chain = assets.chain.lock_recover();
-        benilla_formats::load_area_table_catalog(&mut chain)
-    };
+    let loaded = { benilla_formats::load_area_table_catalog(assets.chain.as_ref()) };
     match loaded {
         Ok(cat) => {
             info!("area: {} rows in the shared AreaTable catalog", cat.len());

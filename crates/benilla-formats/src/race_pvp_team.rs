@@ -11,7 +11,7 @@ use anyhow::Result;
 use crate::Chain;
 
 /// Each `ChrRaces.dbc` row's team digit by race id; a race without a row (-1) is absent.
-pub fn load_race_pvp_teams(chain: &mut Chain) -> Result<HashMap<u8, i8>> {
+pub fn load_race_pvp_teams(chain: &Chain) -> Result<HashMap<u8, i8>> {
     let factions = crate::load_faction_catalog(chain)?;
     Ok(factions
         .race_templates()

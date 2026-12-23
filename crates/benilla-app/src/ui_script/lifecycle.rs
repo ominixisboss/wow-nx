@@ -5,7 +5,7 @@
 
 use bevy::prelude::*;
 
-use benilla_assets::{LockRecover, LooseOpen};
+use benilla_assets::LooseOpen;
 use benilla_ui::script::origin::{within, Origin};
 use benilla_ui::script::UiScript;
 use benilla_world::frame_pace::FrameStep;
@@ -317,11 +317,11 @@ fn install_addon_asset_resolvers(world: &mut World, script: &mut UiScript) {
 /// Whether a font face's open of `path` finds a file: the loose files by bare name first, then the
 /// chain, as `ui_text::engine`'s face loader reads them.
 pub(super) fn font_found(
-    chain: &std::sync::Mutex<benilla_formats::Chain>,
+    chain: &benilla_formats::Chain,
     loose: &benilla_assets::LooseFiles,
     path: &str,
 ) -> bool {
-    loose.find(path, LooseOpen::BareNameFirst).is_some() || chain.lock_recover().contains(path)
+    loose.find(path, LooseOpen::BareNameFirst).is_some() || chain.contains(path)
 }
 
 /// Whether this run wants the player UI: always outside a capture, and in one only when opted in
@@ -1306,10 +1306,9 @@ fn load_global_strings(world: &mut World, script: &UiScript) {
         warn!("ui_script: no patch chain — GlobalStrings absent, error lines will be empty");
         return;
     };
-    let bytes = {
-        let mut chain = assets.chain.lock_recover();
-        chain.read_file("Interface\\FrameXML\\GlobalStrings.lua")
-    };
+    let bytes = assets
+        .chain
+        .read_file("Interface\\FrameXML\\GlobalStrings.lua");
     let src = match bytes {
         Ok(b) => String::from_utf8_lossy(&b).into_owned(),
         Err(e) => {
@@ -1338,10 +1337,7 @@ fn load_emote_tokens(world: &mut World, script: &UiScript) {
     let Some(assets) = world.get_resource::<benilla_assets::WorldAssets>() else {
         return; // already warned by `load_global_strings`
     };
-    let bytes = {
-        let mut chain = assets.chain.lock_recover();
-        chain.read_file("Interface\\FrameXML\\ChatFrame.lua")
-    };
+    let bytes = assets.chain.read_file("Interface\\FrameXML\\ChatFrame.lua");
     let src = match bytes {
         Ok(b) => String::from_utf8_lossy(&b).into_owned(),
         Err(e) => {

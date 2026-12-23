@@ -3,7 +3,7 @@
 
 use bevy::prelude::*;
 
-use benilla_assets::{AssetSet, LockRecover, WorldAssets};
+use benilla_assets::{AssetSet, WorldAssets};
 use benilla_formats::AreaPoiCatalog;
 
 /// The `AreaPOI.dbc` rows, in file order.
@@ -13,10 +13,7 @@ pub(crate) struct AreaPoiRes(pub(crate) AreaPoiCatalog);
 /// Startup: load the catalog off the patch chain.
 fn load_area_poi(mut commands: Commands, assets: Option<Res<WorldAssets>>) {
     let Some(assets) = assets else { return };
-    let loaded = {
-        let mut chain = assets.chain.lock_recover();
-        benilla_formats::load_area_poi_catalog(&mut chain)
-    };
+    let loaded = { benilla_formats::load_area_poi_catalog(assets.chain.as_ref()) };
     match loaded {
         Ok(cat) => {
             info!("area_poi: {} rows in the shared AreaPOI catalog", cat.len());

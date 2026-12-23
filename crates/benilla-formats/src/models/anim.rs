@@ -829,7 +829,7 @@ mod tests {
     #[test]
     fn human_male_eyelid_blink_global_sequence() {
         let data = crate::wow_data_or_skip!();
-        let mut chain = crate::open_chain(&data).expect("open chain");
+        let chain = crate::open_chain(&data).expect("open chain");
         let bytes = chain
             .read_file("Character\\Human\\Male\\HumanMale.m2")
             .expect("read HumanMale.m2");
@@ -873,7 +873,7 @@ mod tests {
     #[test]
     fn the_glue_stage_bones_carry_the_scenes_authored_rotation_and_scale() {
         let data = crate::wow_data_or_skip!();
-        let mut chain = crate::open_chain(&data).expect("open chain");
+        let chain = crate::open_chain(&data).expect("open chain");
         // (scene token, stage yaw °, character-stage scale, pet-stage scale)
         let scenes = [
             ("Human", -16.5_f32, 0.97_f32, 0.97_f32),
@@ -967,7 +967,7 @@ mod tests {
     #[test]
     fn empty_band_poses_the_bone_and_never_drops_it() {
         let data = crate::wow_data_or_skip!();
-        let mut chain = crate::open_chain(&data).expect("open chain");
+        let chain = crate::open_chain(&data).expect("open chain");
         let bytes = chain
             .read_file("Character\\Human\\Male\\HumanMale.m2")
             .expect("read HumanMale.m2");
@@ -1029,7 +1029,7 @@ mod tests {
     #[test]
     fn empty_band_takes_the_window_key_not_a_later_one() {
         let data = crate::wow_data_or_skip!();
-        let mut chain = crate::open_chain(&data).expect("open chain");
+        let chain = crate::open_chain(&data).expect("open chain");
         let bytes = chain
             .read_file("Creature\\Zombie\\Zombie.m2")
             .expect("read Zombie.m2");
@@ -1062,7 +1062,7 @@ mod tests {
     #[test]
     fn hand_grip_reads_the_curled_pose_through_the_window() {
         let data = crate::wow_data_or_skip!();
-        let mut chain = crate::open_chain(&data).expect("open chain");
+        let chain = crate::open_chain(&data).expect("open chain");
         let bytes = chain
             .read_file("Character\\Human\\Male\\HumanMale.m2")
             .expect("read HumanMale.m2");
@@ -1082,7 +1082,7 @@ mod tests {
     #[test]
     fn no_clip_carries_a_key_from_another_sequences_band() {
         let data = crate::wow_data_or_skip!();
-        let mut chain = crate::open_chain(&data).expect("open chain");
+        let chain = crate::open_chain(&data).expect("open chain");
         for model in [
             "Creature\\Bear\\Bear.m2",
             "Creature\\Chicken\\Chicken.m2",
@@ -1117,7 +1117,7 @@ mod tests {
     #[test]
     fn real_pvp_shoulder_emitters_ride_a_billboard_bone() {
         let data = crate::wow_data_or_skip!();
-        let mut chain = crate::open_chain(&data).expect("open chain");
+        let chain = crate::open_chain(&data).expect("open chain");
         let bytes = chain
             .read_file("Item\\ObjectComponents\\Shoulder\\LShoulder_Mail_PVPAlliance_C_01.m2")
             .expect("read the R14 mail shoulder");
@@ -1186,7 +1186,7 @@ mod tests {
     #[test]
     fn a_real_item_glow_model_is_pure_billboard_geometry_with_no_emitters() {
         let data = crate::wow_data_or_skip!();
-        let mut chain = crate::open_chain(&data).expect("open chain");
+        let chain = crate::open_chain(&data).expect("open chain");
         let bytes = chain
             .read_file("Spells\\Enchantments\\Sparkle_A.m2")
             .expect("read the Sparkle_A item glow");
@@ -1219,7 +1219,7 @@ mod doodad_sound_tests {
     #[test]
     fn the_lamps_hum_is_one_rest_posed_looping_dsl_key() {
         let data = crate::wow_data_or_skip!();
-        let mut chain = crate::open_chain(&data).expect("open chain");
+        let chain = crate::open_chain(&data).expect("open chain");
         let bytes = chain
             .read_file("World\\Generic\\NightElf\\Passive Doodads\\Lamps\\KalidarStreetLamp01.m2")
             .expect("the lamp is in the chain");
@@ -1247,7 +1247,7 @@ mod doodad_sound_tests {
     #[test]
     fn a_dsl_pair_on_one_cycle_alternates_through_one_slot() {
         let data = crate::wow_data_or_skip!();
-        let mut chain = crate::open_chain(&data).expect("open chain");
+        let chain = crate::open_chain(&data).expect("open chain");
         let bytes = chain
             .read_file("World\\Generic\\Human\\Passive Doodads\\Bellows\\bellows.m2")
             .expect("the bellows is in the chain");

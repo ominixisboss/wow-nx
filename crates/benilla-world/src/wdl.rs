@@ -14,7 +14,6 @@ use crate::view::WorldCamera;
 use crate::world_map::CurrentMap;
 use benilla_assets::coords::{bevy_to_wow, wow_to_bevy};
 use benilla_assets::materials::{WdlExt, WdlMaterial};
-use benilla_assets::LockRecover;
 use benilla_assets::MapCatalogRes;
 use benilla_assets::{AssetSet, RenderConfig, WorldAssets};
 use benilla_formats::WdlFile;
@@ -82,7 +81,7 @@ fn setup_wdl(
         return; // no client data → no terrain at all, so no WDL
     };
     // Azeroth (Eastern Kingdoms), matching `world_map`'s `DEFAULT_MAP_ID`.
-    let wdl = match WdlFile::load(&mut world_assets.chain.lock_recover(), "Azeroth") {
+    let wdl = match WdlFile::load(world_assets.chain.as_ref(), "Azeroth") {
         Ok(w) => {
             info!(
                 "WDL: Azeroth.wdl loaded ({} distant tiles)",
@@ -140,7 +139,7 @@ fn stream_wdl(
     // Cross-map teleport: reload the new map's `.wdl` and drop the old ring.
     if map_id != streamer.map_id {
         if let Some(dir) = map_catalog.0.directory(map_id) {
-            match WdlFile::load(&mut assets.chain.lock_recover(), dir) {
+            match WdlFile::load(assets.chain.as_ref(), dir) {
                 Ok(wdl) => {
                     for (_, e) in streamer.loaded.drain() {
                         commands.entity(e).despawn();

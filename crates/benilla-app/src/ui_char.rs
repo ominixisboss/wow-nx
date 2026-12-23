@@ -50,12 +50,8 @@ impl Plugin for UiCharPlugin {
 struct SkillTiersRes(benilla_formats::SkillTiers);
 
 fn load_skill_tiers(mut commands: Commands, assets: Option<Res<benilla_assets::WorldAssets>>) {
-    use benilla_assets::LockRecover;
     let Some(assets) = assets else { return };
-    let loaded = {
-        let mut chain = assets.chain.lock_recover();
-        benilla_formats::load_skill_tiers(&mut chain)
-    };
+    let loaded = benilla_formats::load_skill_tiers(assets.chain.as_ref());
     match loaded {
         Ok(tiers) => commands.insert_resource(SkillTiersRes(tiers)),
         Err(e) => {

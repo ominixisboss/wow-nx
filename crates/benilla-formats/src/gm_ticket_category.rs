@@ -53,7 +53,7 @@ fn gm_ticket_category_schema() -> Schema {
 
 /// Load `GMTicketCategory.dbc` from the patch chain. A row with an empty name is skipped, as it
 /// would paint a dead button; 5875 has none.
-pub fn load_gm_ticket_categories(chain: &mut Chain) -> Result<GmTicketCategoryCatalog> {
+pub fn load_gm_ticket_categories(chain: &Chain) -> Result<GmTicketCategoryCatalog> {
     let bytes = chain
         .read_file(GM_TICKET_CATEGORY)
         .with_context(|| format!("reading {GM_TICKET_CATEGORY}"))?;

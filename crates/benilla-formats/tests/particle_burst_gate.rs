@@ -9,7 +9,7 @@ const STRIKE_IMPACT: &str = "Spells\\Strike_Impact_Chest.m2";
 #[test]
 fn the_flare_emitter_never_fires_and_the_plume_fires_once() {
     let data = benilla_formats::wow_data_or_skip!();
-    let mut chain = open_chain(&data).expect("open vanilla patch chain");
+    let chain = open_chain(&data).expect("open vanilla patch chain");
     let bytes = chain
         .read_file(STRIKE_IMPACT)
         .expect("read the impact model");

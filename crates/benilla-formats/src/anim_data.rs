@@ -81,7 +81,7 @@ fn schema() -> Schema {
 }
 
 /// Read `AnimationData.dbc` off the patch chain.
-pub fn load_anim_data_catalog(chain: &mut Chain) -> Result<AnimDataCatalog> {
+pub fn load_anim_data_catalog(chain: &Chain) -> Result<AnimDataCatalog> {
     let bytes = chain
         .read_file("DBFilesClient\\AnimationData.dbc")
         .context("reading AnimationData.dbc")?;

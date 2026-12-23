@@ -6,7 +6,7 @@ use benilla_formats::{open_chain, parse_m2_render_submeshes};
 #[test]
 fn battle_shout_crescents_detect_as_ground_quads() {
     let data = benilla_formats::wow_data_or_skip!();
-    let mut chain = open_chain(&data).expect("open chain");
+    let chain = open_chain(&data).expect("open chain");
 
     let bytes = chain
         .read_file("Spells\\BattleShout_Cast_Base.m2")
@@ -36,7 +36,7 @@ fn battle_shout_crescents_detect_as_ground_quads() {
 #[test]
 fn hovering_discs_detect_as_ground_quads() {
     let data = benilla_formats::wow_data_or_skip!();
-    let mut chain = open_chain(&data).expect("open chain");
+    let chain = open_chain(&data).expect("open chain");
 
     let bytes = chain
         .read_file("spells\\consecration_impact_base.m2")
@@ -73,7 +73,7 @@ fn hovering_discs_detect_as_ground_quads() {
 #[test]
 fn character_model_detects_no_ground_quads() {
     let data = benilla_formats::wow_data_or_skip!();
-    let mut chain = open_chain(&data).expect("open chain");
+    let chain = open_chain(&data).expect("open chain");
     let bytes = chain
         .read_file("Character\\Human\\Male\\HumanMale.m2")
         .expect("human male model");
@@ -90,7 +90,7 @@ fn character_model_detects_no_ground_quads() {
 #[test]
 fn ground_quads_carry_their_static_m2color_tint() {
     let data = benilla_formats::wow_data_or_skip!();
-    let mut chain = open_chain(&data).expect("open chain");
+    let chain = open_chain(&data).expect("open chain");
 
     let bytes = chain
         .read_file("SPELLS\\Flare_State_Base.m2")

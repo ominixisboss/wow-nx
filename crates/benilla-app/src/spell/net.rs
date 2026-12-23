@@ -604,7 +604,7 @@ fn go_attack_start(
             let Some(owed) = press.p0().pick_attack_at(Some(guid), true) else {
                 return;
             };
-            if let Some(mut bind) = press.p1() {
+            if let Some(mut bind) = press.p1_valid() {
                 bind.bind();
             }
             let mut press = press.p0();

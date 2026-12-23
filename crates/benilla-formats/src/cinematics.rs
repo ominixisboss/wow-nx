@@ -133,7 +133,7 @@ fn cameras_schema() -> Schema {
 }
 
 /// Read both cinematic tables off the patch chain.
-pub fn load_cinematics(chain: &mut Chain) -> Result<CinematicCatalog> {
+pub fn load_cinematics(chain: &Chain) -> Result<CinematicCatalog> {
     let bytes = chain
         .read_file(SEQUENCES)
         .with_context(|| format!("reading {SEQUENCES}"))?;
@@ -187,7 +187,7 @@ pub fn load_cinematics(chain: &mut Chain) -> Result<CinematicCatalog> {
 /// animation 0, one animate pass, camera 0's property 7). `None` where the reference returns 0 and
 /// leaves the position: a missing row, or a model that loads without a camera (`0x46c4d4`).
 pub fn first_login_eye(
-    chain: &mut Chain,
+    chain: &Chain,
     catalog: &CinematicCatalog,
     races: &ChrRaces,
     race: u8,
@@ -233,7 +233,7 @@ pub struct CinematicPath {
 
 impl CinematicPath {
     /// Build a shot from its camera row: the `.m2`'s camera record, planted at the row's origin.
-    pub fn load(chain: &mut Chain, row: &CinematicCameraRow) -> Result<Self> {
+    pub fn load(chain: &Chain, row: &CinematicCameraRow) -> Result<Self> {
         let path = camera_model_path(&row.model);
         let bytes = chain
             .read_file(&path)
@@ -389,7 +389,7 @@ mod tests {
     #[test]
     fn the_error_cube_holds_no_camera() {
         let data = crate::wow_data_or_skip!();
-        let mut chain = crate::open_chain(&data).expect("open chain");
+        let chain = crate::open_chain(&data).expect("open chain");
         let path = camera_model_path("Cameras\\NoSuchShot");
         let bytes = chain.read_file(&path).expect("the error cube ships");
         assert!(benilla_m2::parse_cameras(&bytes).is_empty(), "{path}");

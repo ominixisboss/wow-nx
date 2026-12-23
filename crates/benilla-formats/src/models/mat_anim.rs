@@ -155,7 +155,7 @@ mod tests {
     #[test]
     fn mage_portal_bakes_a_time_varying_weight_loop() {
         let data = crate::wow_data_or_skip!();
-        let mut chain = crate::open_chain(&data).expect("open chain");
+        let chain = crate::open_chain(&data).expect("open chain");
         let bytes = chain
             .read_file("World\\generic\\activedoodads\\mageportals\\StormwindMagePortal01.m2")
             .expect("read StormwindMagePortal01.m2");
@@ -189,7 +189,7 @@ mod tests {
     #[test]
     fn troll_gate_never_draws_its_burnt_twin_at_the_same_time() {
         let data = crate::wow_data_or_skip!();
-        let mut chain = crate::open_chain(&data).expect("open chain");
+        let chain = crate::open_chain(&data).expect("open chain");
         let bytes = chain
             .read_file("World\\Kalimdor\\Tanaris\\ActiveDoodads\\TrollGate\\TanarisTrollGate.m2")
             .expect("read TanarisTrollGate.m2");
@@ -258,7 +258,7 @@ mod tests {
     #[test]
     fn battle_shout_base_bakes_alpha_and_rgb_loops() {
         let data = crate::wow_data_or_skip!();
-        let mut chain = crate::open_chain(&data).expect("open chain");
+        let chain = crate::open_chain(&data).expect("open chain");
         let bytes = chain
             .read_file("Spells\\BattleShout_Cast_Base.m2")
             .expect("read BattleShout_Cast_Base.m2");
@@ -304,7 +304,7 @@ mod tests {
     #[test]
     fn voidwalker_hides_its_death_only_armour_in_every_other_sequence() {
         let data = crate::wow_data_or_skip!();
-        let mut chain = crate::open_chain(&data).expect("open chain");
+        let chain = crate::open_chain(&data).expect("open chain");
         let bytes = chain
             .read_file("Creature\\VoidWalker\\VoidWalker.m2")
             .expect("read VoidWalker.m2");
@@ -367,7 +367,7 @@ mod tests {
     #[test]
     fn banshee_hides_its_death_only_batches() {
         let data = crate::wow_data_or_skip!();
-        let mut chain = crate::open_chain(&data).expect("open chain");
+        let chain = crate::open_chain(&data).expect("open chain");
         let bytes = chain
             .read_file("Creature\\Banshee\\Banshee.m2")
             .expect("read Banshee.m2");
@@ -630,7 +630,7 @@ mod tests {
     #[test]
     fn air_elemental_death_leaves_no_opaque_body() {
         let data = crate::wow_data_or_skip!();
-        let mut chain = crate::open_chain(&data).expect("open chain");
+        let chain = crate::open_chain(&data).expect("open chain");
         let bytes = chain
             .read_file("Creature\\AirElemental\\AirElemental.m2")
             .expect("read AirElemental.m2");

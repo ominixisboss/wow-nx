@@ -223,7 +223,7 @@ fn join_variation(dir: &str, file: &str) -> String {
 }
 
 /// Read `SoundEntries.dbc` off the patch chain.
-pub fn load_sound_kit_catalog(chain: &mut Chain) -> Result<SoundKitCatalog> {
+pub fn load_sound_kit_catalog(chain: &Chain) -> Result<SoundKitCatalog> {
     let bytes = chain
         .read_file(SOUND_ENTRIES)
         .with_context(|| format!("reading {SOUND_ENTRIES}"))?;

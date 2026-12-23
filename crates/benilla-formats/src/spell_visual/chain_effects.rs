@@ -77,7 +77,7 @@ fn chain_effects_schema() -> Schema {
 
 /// Read `SpellChainEffects.dbc`; a textureless row stays, as the client's constructor never reads
 /// the texture.
-pub(super) fn load(chain: &mut Chain) -> Result<HashMap<u32, ChainEffect>> {
+pub(super) fn load(chain: &Chain) -> Result<HashMap<u32, ChainEffect>> {
     let bytes = chain
         .read_file(SPELL_CHAIN_EFFECTS)
         .with_context(|| format!("reading {SPELL_CHAIN_EFFECTS}"))?;

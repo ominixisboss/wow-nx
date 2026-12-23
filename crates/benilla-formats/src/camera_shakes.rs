@@ -135,7 +135,7 @@ fn spell_effect_camera_shakes_schema() -> Schema {
 
 /// Read both camera-shake tables off the patch chain. A missing or malformed table is an error;
 /// the caller's fallback is the empty catalog, no shakes at all.
-pub fn load_camera_shakes(chain: &mut Chain) -> Result<CameraShakeCatalog> {
+pub fn load_camera_shakes(chain: &Chain) -> Result<CameraShakeCatalog> {
     let bytes = chain
         .read_file(CAMERA_SHAKES)
         .with_context(|| format!("reading {CAMERA_SHAKES}"))?;

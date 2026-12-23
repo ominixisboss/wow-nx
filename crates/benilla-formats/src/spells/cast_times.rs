@@ -76,7 +76,7 @@ const SPELL_CAST_TIMES: &str = "DBFilesClient\\SpellCastTimes.dbc";
 const SPELL_CAST_TIMES_FIELDS: usize = 4;
 
 /// Load `SpellCastTimes.dbc` off the patch chain.
-pub fn load_spell_cast_times(chain: &mut Chain) -> Result<SpellCastTimeCatalog> {
+pub fn load_spell_cast_times(chain: &Chain) -> Result<SpellCastTimeCatalog> {
     let bytes = chain
         .read_file(SPELL_CAST_TIMES)
         .context("reading SpellCastTimes.dbc")?;

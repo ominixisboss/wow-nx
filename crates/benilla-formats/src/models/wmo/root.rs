@@ -485,7 +485,7 @@ mod tests {
     #[test]
     fn the_transport_hulls_carry_a_convex_volume() {
         let data = crate::wow_data_or_skip!();
-        let mut chain = crate::open_chain(&data).expect("open chain");
+        let chain = crate::open_chain(&data).expect("open chain");
         // A point above the ship's deck, and in the zeppelin's gondola, which hangs below its origin.
         for (path, planes, aboard) in [
             (

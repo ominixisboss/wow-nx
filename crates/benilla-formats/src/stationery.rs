@@ -54,7 +54,7 @@ impl StationeryCatalog {
 }
 
 /// Load `Stationery.dbc` from the patch chain.
-pub fn load_stationery_catalog(chain: &mut Chain) -> Result<StationeryCatalog> {
+pub fn load_stationery_catalog(chain: &Chain) -> Result<StationeryCatalog> {
     let bytes = chain
         .read_file(STATIONERY)
         .context("reading Stationery.dbc")?;

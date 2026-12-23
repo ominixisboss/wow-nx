@@ -36,7 +36,7 @@ fn cfg_categories_schema() -> Schema {
 
 /// The categories of `region`, in file order (`0x46e3b1`: a row joins when its column 1 equals
 /// the Region). A Region no row names yields none.
-pub fn load_realm_categories(chain: &mut Chain, region: u32) -> Result<Vec<RealmCategory>> {
+pub fn load_realm_categories(chain: &Chain, region: u32) -> Result<Vec<RealmCategory>> {
     let bytes = chain
         .read_file(CFG_CATEGORIES)
         .with_context(|| format!("reading {CFG_CATEGORIES}"))?;

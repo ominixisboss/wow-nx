@@ -7,7 +7,7 @@ use benilla_formats::{
 #[test]
 fn campfire_emitters_match_real_bytes() {
     let data = benilla_formats::wow_data_or_skip!();
-    let mut chain = open_chain(&data).expect("open vanilla patch chain");
+    let chain = open_chain(&data).expect("open vanilla patch chain");
     let bytes = chain
         .read_file("World\\Azeroth\\Elwynn\\PassiveDoodads\\Campfire\\ElwynnCampfire.m2")
         .expect("read ElwynnCampfire.m2");
@@ -233,7 +233,7 @@ fn colour_and_size_ride_the_same_inset() {
 #[test]
 fn inverted_ramp_on_real_data_does_not_panic() {
     let data = benilla_formats::wow_data_or_skip!();
-    let mut chain = open_chain(&data).expect("open vanilla patch chain");
+    let chain = open_chain(&data).expect("open vanilla patch chain");
     let bytes = chain
         .read_file("World\\Generic\\Dwarf\\Passive Doodads\\Braziers\\DwarvenBrazier01.m2")
         .expect("read DwarvenBrazier01.m2");
@@ -261,7 +261,7 @@ fn inverted_ramp_on_real_data_does_not_panic() {
 #[test]
 fn repeat_count_cycles_the_flipbook() {
     let data = benilla_formats::wow_data_or_skip!();
-    let mut chain = open_chain(&data).expect("open vanilla patch chain");
+    let chain = open_chain(&data).expect("open vanilla patch chain");
     let bytes = chain
         .read_file("SPELLS\\InsectSwarm_State_Chest.m2")
         .expect("read InsectSwarm_State_Chest.m2");
@@ -291,7 +291,7 @@ fn repeat_count_cycles_the_flipbook() {
 #[test]
 fn twinkle_fields_gate_not_scale() {
     let data = benilla_formats::wow_data_or_skip!();
-    let mut chain = open_chain(&data).expect("open vanilla patch chain");
+    let chain = open_chain(&data).expect("open vanilla patch chain");
 
     let kobold = parse_m2_particle_emitters(
         &chain
@@ -330,7 +330,7 @@ fn twinkle_fields_gate_not_scale() {
 #[test]
 fn flag_remap_reads_the_file_bits() {
     let data = benilla_formats::wow_data_or_skip!();
-    let mut chain = open_chain(&data).expect("open vanilla patch chain");
+    let chain = open_chain(&data).expect("open vanilla patch chain");
 
     let kobold =
         parse_m2_particle_emitters(&chain.read_file("Creature\\Kobold\\Kobold.m2").unwrap())
@@ -368,7 +368,7 @@ fn flag_remap_reads_the_file_bits() {
 #[test]
 fn barrel_explode_emitters_are_off_at_rest_and_fire_in_their_clips() {
     let data = benilla_formats::wow_data_or_skip!();
-    let mut chain = open_chain(&data).expect("open vanilla patch chain");
+    let chain = open_chain(&data).expect("open vanilla patch chain");
     let emitters = parse_m2_particle_emitters(
         &chain
             .read_file("World\\Goober\\G_BarrelExplode.m2")
@@ -410,7 +410,7 @@ fn barrel_explode_emitters_are_off_at_rest_and_fire_in_their_clips() {
 #[test]
 fn earth_elemental_debris_is_alphakey_not_opaque() {
     let data = benilla_formats::wow_data_or_skip!();
-    let mut chain = open_chain(&data).expect("open vanilla patch chain");
+    let chain = open_chain(&data).expect("open vanilla patch chain");
     let bytes = chain
         .read_file("Creature\\ElementalEarth\\ElementalEarth.m2")
         .expect("read ElementalEarth.m2");

@@ -93,7 +93,7 @@ pub(super) fn sample_color(b: &Band<u32>, t: u32) -> Option<[f32; 3]> {
 }
 
 pub(super) fn load_bands(
-    chain: &mut Chain,
+    chain: &Chain,
     path: &str,
     schema: Schema,
 ) -> Result<HashMap<u32, Band<u32>>> {
@@ -115,7 +115,7 @@ pub(super) fn load_bands(
 }
 
 pub(super) fn load_float_bands(
-    chain: &mut Chain,
+    chain: &Chain,
     path: &str,
     schema: Schema,
 ) -> Result<HashMap<u32, Band<f32>>> {

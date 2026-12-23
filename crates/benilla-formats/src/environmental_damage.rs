@@ -40,7 +40,7 @@ fn schema() -> Schema {
 
 /// Load the table as the client's init `0x603900` fills it: zeroed, then
 /// `slot[DamageType] = VisualKit` for each row whose type is below 6.
-pub fn load_environmental_damage(chain: &mut Chain) -> Result<EnvironmentalDamageTable> {
+pub fn load_environmental_damage(chain: &Chain) -> Result<EnvironmentalDamageTable> {
     let bytes = chain
         .read_file(ENVIRONMENTAL_DAMAGE)
         .with_context(|| format!("reading {ENVIRONMENTAL_DAMAGE}"))?;

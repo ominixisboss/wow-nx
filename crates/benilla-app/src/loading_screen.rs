@@ -20,7 +20,6 @@ use std::collections::HashMap;
 
 use benilla_formats::{load_loading_screens, LoadingScreenCatalog};
 
-use benilla_assets::LockRecover;
 use benilla_assets::MapCatalogRes;
 use benilla_assets::{AssetSet, LooseOpen, WorldAssets};
 use benilla_world::schedule::WorldStage;
@@ -492,7 +491,7 @@ fn setup_loading_screen(
     };
 
     // Catalog (LoadingScreenID → BLP path).
-    match load_loading_screens(&mut assets.chain.lock_recover()) {
+    match load_loading_screens(assets.chain.as_ref()) {
         Ok(c) => {
             info!("LoadingScreens.dbc: {} screens catalogued", c.len());
             commands.insert_resource(LoadingScreenCatalogRes(c));

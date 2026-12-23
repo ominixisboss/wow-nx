@@ -61,7 +61,7 @@ fn parse_trs(text: &str) -> HashMap<String, String> {
 }
 
 /// Read `md5translate.trs` off the patch chain into a [`MinimapTranslate`].
-pub fn load_minimap_translate(chain: &mut Chain) -> Result<MinimapTranslate> {
+pub fn load_minimap_translate(chain: &Chain) -> Result<MinimapTranslate> {
     let bytes = chain
         .read_file(MD5_TRANSLATE)
         .context("reading md5translate.trs")?;

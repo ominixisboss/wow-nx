@@ -23,7 +23,7 @@ fn refusable(bytes: &[u8], model: &benilla_m2::M2Model, batch: &benilla_m2::Skin
 fn main() -> anyhow::Result<()> {
     let pat = std::env::args().nth(1).unwrap_or_default().to_lowercase();
     let data = benilla_formats::wow_data().expect("no WoW install found (set $WOW_DATA)");
-    let mut chain = benilla_formats::open_chain(&data)?;
+    let chain = benilla_formats::open_chain(&data)?;
     let names: Vec<String> = chain
         .list()?
         .into_iter()

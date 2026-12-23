@@ -187,7 +187,7 @@ impl CharacterGeosets {
     /// Load the customization DBCs from the patch chain. A repeated `(race, sex, variation)` key
     /// takes its first row, as the client's linear scans (`0x478540`, `0x478740`) do: the shipped
     /// CharHairGeosets lists goblin male variation 0 four times (geosets 1, 2, 1, 2).
-    pub fn load(chain: &mut Chain) -> Result<Self> {
+    pub fn load(chain: &Chain) -> Result<Self> {
         let hair = {
             let bytes = chain
                 .read_file(CHAR_HAIR_GEOSETS)
