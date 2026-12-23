@@ -16,7 +16,11 @@ continues from the tree, not from memory.
   `nightly-2026-07-02` with `rust-src`. `switch/env.sh` handles the MSYS2 paths (Windows path for cargo/rustc, the
   8.3 short path for the unquoted `$BUILD_STD` because the checkout path has a space). From Git Bash:
   `sh switch/build-windows.sh -j8` → `target/wow-nx.nro` (profile `switch`; `WOWNX_SHIP=1` builds `switch-ship`).
-  Linux and CI keep `sh switch/build-benilla.sh`.
+  The wrapper passes `WOWNX_SHIP`, `WOWNX_BUILD_NUMBER`, `CARGO_PROFILE_SWITCH_SHIP_LTO` and
+  `CARGO_PROFILE_SWITCH_SHIP_CODEGEN_UNITS` to the MSYS2 shell as arguments (inherited env vars are dropped there).
+  A release for the console (the CI workflow's settings): `WOWNX_SHIP=1 CARGO_PROFILE_SWITCH_SHIP_LTO=thin
+  CARGO_PROFILE_SWITCH_SHIP_CODEGEN_UNITS=4 sh switch/build-windows.sh -j3` → the `switch-ship` NRO (60 min cold on
+  this 16 GB PC; `-j3` keeps the big `benilla-app` compile within RAM). Linux and CI keep `sh switch/build-benilla.sh`.
 - **Run.** `sh switch/emulator.sh` stages the SD layout under the Lichii emulator's user folder (`%APPDATA%/Lichii`,
   Harbour's `Emulators/Lichii` build; it runs homebrew NROs without keys or firmware) and launches it on the NRO with
   `-g`. It makes `sdmc/wow-nx/Data` a junction to the WoW 1.12.1 install, copies the NRO to `sdmc/wow-nx/wow-nx.nro`
@@ -38,10 +42,12 @@ continues from the tree, not from memory.
 
 - Copy `target/wow-nx.nro` to `sdmc:/wow-nx/wow-nx.nro` and the user's Data to `sdmc:/wow-nx/Data`.
 - `WOWNX_FPS=1` shows the overlay; `WOWNX_PROFILE=1` writes `samples.txt`, named by
-  `python3 switch/profile.py samples.txt target/aarch64-nintendo-switch-newlib/switch/benilla.elf` (it wants
-  `/opt/devkitpro/.../aarch64-none-elf-nm`, found on Windows through `C:\opt\devkitpro`, a junction to the MSYS2
-  install); `WOWNX_GPU_PIPELINES=1` adds per-pipeline GPU spans to the 300-frame report in `benilla.txt`; the
-  executor switches are `WOW_MT_UPDATE=1`, `WOW_MT_POSTUPDATE=1`, `WOW_MT_EXTRACT=1`.
+  `python3 switch/profile.py samples.txt` (it defaults to the newest of
+  `target/aarch64-nintendo-switch-newlib/{switch-ship,switch}/benilla.elf`; pass the ELF that matches the NRO you
+  ran — `switch-ship/benilla.elf` for the release `target/wow-nx.nro`; it wants `/opt/devkitpro/.../aarch64-none-elf-nm`,
+  found on Windows through `C:\opt\devkitpro`, a junction to the MSYS2 install); `WOWNX_GPU_PIPELINES=1` adds
+  per-pipeline GPU spans to the 300-frame report in `benilla.txt`; the executor switches are `WOW_MT_UPDATE=1`,
+  `WOW_MT_POSTUPDATE=1`, `WOW_MT_EXTRACT=1`.
 - Record fps, frame ms (main thread CPU vs GPU) and the samples summary in the change's report.
 
 ## State in the tree
@@ -134,6 +140,20 @@ Done, PC checks and focused tests pass; each still needs a Switch/emulator run a
   then in-world `present_frames` at 21–23 fps in the emulator; no `panic.txt`; `samples.txt` written; the emulator
   copy's SHA-256 equals `target/wow-nx.nro`'s. The same `SwimEvaluated` despawn warnings (`insert` and `remove`, from
   `mark_swimming_creatures`) appear; no `ERROR` lines. Not yet run on the console.
+- **Release NRO for real hardware (2026-12-23 15:53 local).** The `switch-ship` profile with the CI release settings
+  (`WOWNX_SHIP=1`, `CARGO_PROFILE_SWITCH_SHIP_LTO=thin`, `CARGO_PROFILE_SWITCH_SHIP_CODEGEN_UNITS=4`, `-j3`) built
+  in 60m22s (`BUILD_EXIT=0`): `target/wow-nx.nro` is 96,690,232 bytes, SHA-256
+  `2f1b7a8a995f2505f44c8534c4a4900ae94dbe014ef957017c4e7f803c4efe0a`, `target/wow-nx.build` = 0. It boots in Lichii:
+  login, `net: realm "Microbot Vanilla" (51.83.79.39:39535 of 1)`, `char select: WOW_CHAR=Kiaza — fast path, by
+  Enter World`, `net: in world as Kiaza (guid 871377)`, `loading screen: our player arrived - the world entry's
+  snap`, `loading screen: cleared (2028/2028 resident, 56.3s)`, then in-world `present_frames` at 32–34 fps in the
+  emulator (emulator speed, not console); no `panic.txt`, 0 `ERROR` lines, `samples.txt` written, emulator copy hash
+  equals `target/wow-nx.nro`'s. The same `SwimEvaluated` despawn warnings remain. **This release NRO is the file to
+  copy to the Switch: `sdmc:/wow-nx/wow-nx.nro`** with the Data folder at `sdmc:/wow-nx/Data`. It is unnumbered
+  (`WOWNX_BUILD_NUMBER=0`, `dev` in the NACP), so the on-console updater stays silent (no prompt, no download). The
+  same emulator run on the `switch` profile gave 21–23 fps, so the inlining profile shows even there; only the
+  console run gives the 30 fps answer. Symbolize a release-run `samples.txt` with
+  `target/aarch64-nintendo-switch-newlib/switch-ship/benilla.elf`.
 
 ## Rules for agents on this goal
 

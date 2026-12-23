@@ -6,9 +6,11 @@ inclusive time per function from the stack walks (what a function costs with eve
 print it.
 
 Usage: switch/profile.py samples.txt [benilla.elf] [--top N]
+Without an ELF, it takes the newest of target/aarch64-nintendo-switch-newlib/{switch-ship,switch}/benilla.elf.
 """
 import bisect
 import collections
+import os
 import subprocess
 import sys
 
@@ -32,7 +34,15 @@ def main():
     if "--top" in sys.argv:
         args.remove(str(top))
     samples = args[0]
-    elf = args[1] if len(args) > 1 else "target/aarch64-nintendo-switch-newlib/switch/benilla.elf"
+    if len(args) > 1:
+        elf = args[1]
+    else:
+        candidates = [
+            f"target/aarch64-nintendo-switch-newlib/{profile}/benilla.elf"
+            for profile in ("switch-ship", "switch")
+        ]
+        existing = [path for path in candidates if os.path.exists(path)]
+        elf = max(existing, key=os.path.getmtime) if existing else candidates[-1]
     addrs, names = symbols(elf, "tTwW")
     data_addrs, data_names = symbols(elf, "dDbBrRsS")
     # The program's end: a lock past it is on the heap (the sampler keeps a heap address as it is).
