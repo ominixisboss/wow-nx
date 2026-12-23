@@ -1375,3 +1375,18 @@ fn a_flashed_plate_reads_red_for_five_seconds_then_its_resting_colour() {
     s.tick(1.0);
     assert_eq!(name_colour(&mut s), WHITE);
 }
+
+/// The plate's update is its own virtual (`0x7cb950`), run in whatever strata a script puts it.
+#[test]
+fn a_flash_runs_out_on_a_plate_moved_to_another_strata() {
+    let mut s = vm();
+    let wolf = plate("Wolf", 30.0, 40.0);
+    drive(&mut s, std::slice::from_ref(&wolf));
+    s.tick(0.0);
+    s.eval::<bool>("WorldFrame:GetChildren():SetFrameStrata('HIGH') return true")
+        .unwrap();
+    s.flash_nameplate(wolf.key);
+    assert_eq!(name_colour(&mut s), (255, 0, 0));
+    s.tick(5.0);
+    assert_eq!(name_colour(&mut s), (255, 255, 255));
+}

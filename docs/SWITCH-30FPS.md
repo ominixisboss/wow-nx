@@ -69,11 +69,22 @@ Done, PC checks and focused tests pass; each still needs a Switch/emulator run a
   #3138 already in the tree. `benilla-ui` 3580 tests pass; check of `benilla-ui` + `benilla-app` clean.
 - [x] Upstream #3166: creature ground-clamp jobs run on the compute pool from 16 walkers (same sweeps, same
   clamp); `net::motion::spline` 45 tests pass, including the crowd-vs-groups regression test.
+- [x] Upstream #3135: the `OnUpdate` walk reuses thread-local scratch buffers (no per-frame `BTreeMap`, `HashMap` or
+  `HashSet` allocation), skips a frame with no `OnUpdate` when its kind has nothing to do (new `idle` checks in
+  `editbox`, `scrollframe`, `tooltip`, `tick`, `messageframe`; `statusbar::update` runs under the model borrow), and
+  caches `OnUpdate` presence on `Frame::has_on_update`, written by `SetScript`; the nameplate update runs only when
+  the walk has plates. `rustc-hash` was already in `benilla-ui/Cargo.toml` and `Cargo.lock` from #3153, so those two
+  needed no change; the other 9 files applied as-is and only the new nameplate test
+  (`a_flash_runs_out_on_a_plate_moved_to_another_strata`) needed a hand add. `benilla-ui --lib` 3581 tests pass (1415
+  in `script::tests::`), `cargo check -p benilla-ui -p benilla-app --lib --tests` exit 0 (only the pre-existing
+  `ui_loot/net.rs` `unused_mut` warnings plus one `wgpu-hal` `unused_assignments` warning in
+  `third_party/wgpu-hal/src/dx12/device.rs`). Switch NRO rebuilt at 14:39 (`BUILD_EXIT=0`, 11m03s) and booted in
+  Lichii: login, char select, `net: in world as Kiaza (guid 871377)`, `loading screen: cleared (2028/2028 resident,
+  66.8s)`, in-world 21–23 fps in the emulator (emulator speed, not the console), no `panic.txt`. Still needs the
+  console run for an fps number.
 
 ### Open, in expected order of gain for the main thread
 
-- [ ] Port upstream #3135 (the OnUpdate walk reuses its buffers and skips frames with nothing to run, ~2–10 % of the
-  tick; 12 files in `benilla-ui`, touches `event.rs` and `scrollframe.rs` after #3103 — rebase by hand).
 - [ ] Multi-threaded `Update`/`PostUpdate` on Horizon: measure first with the env switches on the console; if it
   wins, default to multi-threaded on `target_os = "horizon"` in `crates/benilla-app/src/lib.rs` with opt-outs.
 - [ ] Switch-only budget: 4 GB shared memory (textures, meshes, vm, Lua) and the start-up marks in `benilla.txt`.
@@ -110,6 +121,19 @@ Done, PC checks and focused tests pass; each still needs a Switch/emulator run a
   `WOW_DATA="C:/Users/Roberto Jr/Desktop/wow3ds/SoloCraft 1.12.1/Data" WOW_HOST=logon.microbot-wow.net WOW_SMOKE_KEEP=1
   RUSTUP_TOOLCHAIN=1.98.1-x86_64-pc-windows-msvc CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_DEV_INCREMENTAL=false
   bash scripts/smoke.sh` → `SMOKE GREEN — 2 logins + the realm walk, 0 errors, 0 panics, install untouched`, exit 0.
+- **Upstream #3135 ported on PC, uncommitted on top of `6c7f9fd2` (2026-12-23 14:20 local).**
+  `cargo check -p benilla-ui -p benilla-app --lib --tests` exit 0; `cargo test -p benilla-ui --lib` 3581 passed, 0
+  failed, 1 ignored (the new nameplate test included). The Switch rebuild and emulator run are in the next bullet.
+- **Upstream #3135 built and run on the Switch profile (2026-12-23 14:39–14:43 local).** `switch/build-windows.sh`
+  now passes the checkout and rustup bin paths as arguments to the MSYS2 shell (inherited env vars were dropped there:
+  `cd: null directory`); `sh switch/build-windows.sh -j8` then built `target/wow-nx.nro` (94,564,408 bytes,
+  `BUILD_EXIT=0`, 11m03s). `sh switch/emulator.sh` ran the new NRO 190 s: `login: env fast path — auto-submitting as
+  oozi`; `net: parked at the realm list — 1 realm(s) published`; `net: realm "Microbot Vanilla" (51.83.79.39:39535 of
+  1)`; `char select: WOW_CHAR=Kiaza — fast path, by Enter World`; `net: in world as Kiaza (guid 871377)`;
+  `loading screen: our player arrived - the world entry's snap`; `loading screen: cleared (2028/2028 resident, 66.8s)`;
+  then in-world `present_frames` at 21–23 fps in the emulator; no `panic.txt`; `samples.txt` written; the emulator
+  copy's SHA-256 equals `target/wow-nx.nro`'s. The same `SwimEvaluated` despawn warnings (`insert` and `remove`, from
+  `mark_swimming_creatures`) appear; no `ERROR` lines. Not yet run on the console.
 
 ## Rules for agents on this goal
 

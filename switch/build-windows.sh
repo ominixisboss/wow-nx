@@ -11,8 +11,8 @@ BASH="$MSYS/usr/bin/bash.exe"
     echo "no MSYS2 bash at $MSYS (set WOWNX_MSYS)" >&2
     exit 1
 }
-# Both paths are read by the MSYS2 shell: its own root for the checkout, and the Windows rustup binaries.
-WOWNX_ROOT=$(cygpath -u "$ROOT")
-WOWNX_CARGO_BIN=$(cygpath -u "${USERPROFILE:-$HOME}")/.cargo/bin
-export WOWNX_ROOT WOWNX_CARGO_BIN
-exec "$BASH" -lc 'export PATH="$WOWNX_CARGO_BIN:$PATH"; cd "$WOWNX_ROOT" && exec sh switch/build-benilla.sh "$@"' build-windows "$@"
+# The MSYS2 shell can drop inherited environment variables here, so both paths go as arguments: $1 the
+# checkout root, $2 the Windows rustup bin directory, then the build's own arguments.
+ROOT_U=$(cygpath -u "$ROOT")
+CARGO_BIN_U=$(cygpath -u "${USERPROFILE:-$HOME}")/.cargo/bin
+exec "$BASH" -lc 'root=$1; cargo_bin=$2; shift 2; export PATH="$cargo_bin:$PATH"; cd "$root" && exec sh switch/build-benilla.sh "$@"' build-windows "$ROOT_U" "$CARGO_BIN_U" "$@"
