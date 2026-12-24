@@ -46,8 +46,11 @@ continues from the tree, not from memory.
   `target/aarch64-nintendo-switch-newlib/{switch-ship,switch}/benilla.elf`; pass the ELF that matches the NRO you
   ran — `switch-ship/benilla.elf` for the release `target/wow-nx.nro`; it wants `/opt/devkitpro/.../aarch64-none-elf-nm`,
   found on Windows through `C:\opt\devkitpro`, a junction to the MSYS2 install); `WOWNX_GPU_PIPELINES=1` adds
-  per-pipeline GPU spans to the 300-frame report in `benilla.txt`; the executor switches are `WOW_MT_UPDATE=1`,
-  `WOW_MT_POSTUPDATE=1`, `WOW_MT_EXTRACT=1`.
+  per-pipeline GPU spans to the 300-frame report in `benilla.txt`. Executors: `Update`, `PostUpdate` and
+  `ExtractSchedule` run single-threaded by default; `WOW_MT_UPDATE=1`, `WOW_MT_POSTUPDATE=1`, `WOW_MT_EXTRACT=1`
+  opt in to Bevy's multi-threaded executors (any value but `0`; `=0` or unset stays single-threaded, the default).
+  The start's `executor:` lines
+  in `benilla.txt` name the kind each schedule got.
 - Record fps, frame ms (main thread CPU vs GPU) and the samples summary in the change's report.
 
 ## State in the tree
@@ -91,8 +94,17 @@ Done, PC checks and focused tests pass; each still needs a Switch/emulator run a
 
 ### Open, in expected order of gain for the main thread
 
-- [ ] Multi-threaded `Update`/`PostUpdate` on Horizon: measure first with the env switches on the console; if it
-  wins, default to multi-threaded on `target_os = "horizon"` in `crates/benilla-app/src/lib.rs` with opt-outs.
+- [ ] Multi-threaded `Update`/`PostUpdate`/`ExtractSchedule` on Horizon: ready to measure on the console, but
+  **not** defaulted. The switches are clean now (`multi_threaded_executor` in `crates/benilla-app/src/lib.rs`:
+  `WOW_MT_UPDATE=1`, `WOW_MT_POSTUPDATE=1`, `WOW_MT_EXTRACT=1` opt in, any value but `0`; `=0` or unset is
+  single-threaded, the default everywhere; before, any set value turned MT on, `=0` included). The start logs
+  `executor: <schedule> -> <kind> (...)` into `benilla.txt` (through the logger; `println!` reaches no file on
+  the Switch). Emulator A/B on one release NRO (2026-12-23 19:15 build): MT default gave 25.0–25.8 fps in the
+  world with the main thread waiting 59 % of its samples and four `bevy_tasks` workers spinning ~19 % each on
+  one heap mutex; the ST opt-out on the same NRO gave 32.6–36.4 fps with the main thread waiting 16 %; loading
+  screen 52.3 s (MT) against 53.2 s (ST). Default them MT on `target_os = "horizon"` only after a console A/B
+  (default against `WOW_MT_UPDATE=1 WOW_MT_POSTUPDATE=1 WOW_MT_EXTRACT=1` in `benilla.env`) shows a win;
+  investigate the contended lock if it does not.
 - [ ] Switch-only budget: 4 GB shared memory (textures, meshes, vm, Lua) and the start-up marks in `benilla.txt`.
 - [ ] Console baseline: `samples.txt` in the world (standing in Stormwind and moving), fps in both, before/after.
 
@@ -154,6 +166,19 @@ Done, PC checks and focused tests pass; each still needs a Switch/emulator run a
   same emulator run on the `switch` profile gave 21–23 fps, so the inlining profile shows even there; only the
   console run gives the 30 fps answer. Symbolize a release-run `samples.txt` with
   `target/aarch64-nintendo-switch-newlib/switch-ship/benilla.elf`.
+- **Executor switches and log lines (2026-12-23 20:16 build, run 2026-12-24 02:34–02:37 UTC).**
+  `crates/benilla-app/src/lib.rs` now reads the executors through `multi_threaded_executor` (any value but `0` is
+  multi-threaded; `0` or unset is single-threaded) and logs each schedule's kind with `info!` after the plugins.
+  PC: `cargo check -p benilla-app --lib` exit 0 (3m37s); `cargo test -p benilla-app --lib executor_default_tests`
+  1 passed. The `switch-ship` NRO was rebuilt with the CI release settings (`BUILD_EXIT=0`, 27m16s):
+  `target/wow-nx.nro` is 96,690,232 bytes, SHA-256
+  `58770f442ad45e5fad1ab24b87199013dbabb3f9d2b2c37e65d9240ee2cfb1bb`, `target/wow-nx.build` = 0. Lichii run with
+  no `WOW_MT_` lines in `benilla.env`, 200 s timeout: `benilla.txt` lines 6–8 read `executor: Update ->
+  single-threaded (the default; WOW_MT_UPDATE=1 for multi-threaded)`, the same for `PostUpdate` and
+  `ExtractSchedule`; `net: in world as Kiaza (guid 871377)`; `loading screen: cleared (2028/2028 resident, 53.1s)`;
+  in-world `present_frames` at 31.9–35.9 fps, most reports 32–35 fps (emulator speed, not console); no `panic.txt`,
+  0 `ERROR` lines, `samples.txt` written (202,410 bytes); the emulator copy's SHA-256 equals `target/wow-nx.nro`'s.
+  The MT A/B numbers in the open item above were measured on the earlier 19:15 NRO, not on this one.
 
 ## Rules for agents on this goal
 

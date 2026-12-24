@@ -294,6 +294,26 @@ fn main_apartment() {
     let _ = unsafe { CoInitializeEx(std::ptr::null(), COINIT_APARTMENTTHREADED as u32) };
 }
 
+/// Whether a schedule runs on Bevy's multi-threaded executor, from its `$WOW_MT_*` switch
+/// (`WOW_MT_UPDATE`, `WOW_MT_POSTUPDATE`, `WOW_MT_EXTRACT`): unset or `0` is single-threaded (the
+/// default everywhere: single-threaded measured faster on the PC — most per-frame systems are
+/// non-Send and serialize through the multi-threaded executor anyway — and in the Lichii emulator
+/// on the Switch build), any other value asks for multi-threaded. wow-nx: a console A/B must show a
+/// win before `target_os = "horizon"` defaults them multi-threaded.
+fn multi_threaded_executor(setting: Option<&str>) -> bool {
+    matches!(setting, Some(value) if value != "0")
+}
+
+/// The start's executor line in the log: which executor kind a schedule got, and the switch that
+/// opts in. Logged, not printed: on the Switch `println!` reaches no file, the log does.
+fn log_executor(schedule: &str, env: &str, multi_threaded: bool) {
+    if multi_threaded {
+        info!("executor: {schedule} -> multi-threaded ({env})");
+    } else {
+        info!("executor: {schedule} -> single-threaded (the default; {env}=1 for multi-threaded)");
+    }
+}
+
 /// The one body behind [`run`] and [`run_with`], not generic, so a launcher compiles none of it.
 fn launch(build: BuildId, extend: Option<Extension<'_>>) -> AppExit {
     #[cfg(target_os = "horizon")]
@@ -356,25 +376,6 @@ fn launch(build: BuildId, extend: Option<Extension<'_>>) -> AppExit {
     // two full scans of the rows the tracking exists to skip, and this scene is static-heavy. It
     // costs more only when most rows move in one frame (a load burst into a near-empty world).
     app.insert_resource(bevy::transform::systems::StaticTransformOptimizations::enabled());
-    // Update runs single-threaded: most per-frame Update systems are non-Send (mlua's `UiScript`,
-    // kira's audio handles) and serialize through the multi-threaded executor anyway, so its
-    // dispatch is pure overhead (measured faster, tails flat). `WOW_MT_UPDATE=1` restores it.
-    if std::env::var_os("WOW_MT_UPDATE").is_none() {
-        app.edit_schedule(Update, |s| {
-            s.set_executor_kind(bevy::ecs::schedule::ExecutorKind::SingleThreaded);
-        });
-    }
-    // PostUpdate too: 208 systems paid about 10 µs each of multi-threaded dispatch, and
-    // single-threaded measured faster parked and in motion. `WOW_MT_POSTUPDATE=1` restores it; the
-    // log line names the config a run measured.
-    if std::env::var_os("WOW_MT_POSTUPDATE").is_none() {
-        app.edit_schedule(PostUpdate, |s| {
-            s.set_executor_kind(bevy::ecs::schedule::ExecutorKind::SingleThreaded);
-        });
-        println!(
-            "executor: PostUpdate -> single-threaded (the default; WOW_MT_POSTUPDATE=1 for MT)"
-        );
-    }
     // The build banner ships in every build: which build produced a log is the first thing a report
     // from another machine must establish.
     app.add_systems(Startup, benilla_world::build_id::banner);
@@ -511,26 +512,50 @@ fn launch(build: BuildId, extend: Option<Extension<'_>>) -> AppExit {
     // benilla-assets' loaders go into the live `AssetServer`, so they register after `AssetPlugin`.
     benilla_assets::register_asset_loaders(&mut app);
 
-    // `ExtractSchedule` runs single-threaded too: bevy_render leaves it multi-threaded, with no
-    // non-Send member, and single-threaded measured faster. `WOW_MT_EXTRACT=1` restores it.
+    // Executor kinds, set here because the render sub-app exists only once the plugin chain has
+    // built and because the logger is up: the `executor:` lines go to the log (`benilla.txt` on
+    // the Switch), so a run from another machine says which executors it used. All three run
+    // single-threaded by default:
+    // - `Update` and `PostUpdate`: most per-frame systems are non-Send (mlua's `UiScript`, kira's
+    //   audio handles) and serialize through the multi-threaded executor anyway, so its dispatch
+    //   is overhead; single-threaded measured faster on the PC (tails flat) and in the Lichii
+    //   emulator on the release Switch NRO (wow-nx, 2026-12-23: 32.6–36.4 fps single-threaded
+    //   against 25.0–25.8 multi-threaded, same NRO). A console A/B must show a win before Horizon
+    //   defaults them multi-threaded.
+    // - `ExtractSchedule`: bevy_render leaves it multi-threaded, with no non-Send member, and
+    //   single-threaded measured faster.
+    // `WOW_MT_UPDATE=1`, `WOW_MT_POSTUPDATE=1`, `WOW_MT_EXTRACT=1` opt in (any value but `0`);
+    // `=0` or unset stays single-threaded.
     //
     // `Render` stays multi-threaded: under pipelined rendering that executor is also bevy's route
     // for non-Send systems to the main thread, and `create_surfaces` needs it because macOS makes a
     // Metal layer only on the UI thread (the single-threaded executor panics at startup).
-    //
-    // Set here because the render sub-app exists only once the plugin chain has built.
-    if std::env::var_os("WOW_MT_EXTRACT").is_none() {
-        if let Some(render_app) = app.get_sub_app_mut(bevy::render::RenderApp) {
+    let mt_update = multi_threaded_executor(std::env::var("WOW_MT_UPDATE").ok().as_deref());
+    if !mt_update {
+        app.edit_schedule(Update, |s| {
+            s.set_executor_kind(bevy::ecs::schedule::ExecutorKind::SingleThreaded);
+        });
+    }
+    log_executor("Update", "WOW_MT_UPDATE", mt_update);
+    let mt_post_update =
+        multi_threaded_executor(std::env::var("WOW_MT_POSTUPDATE").ok().as_deref());
+    if !mt_post_update {
+        app.edit_schedule(PostUpdate, |s| {
+            s.set_executor_kind(bevy::ecs::schedule::ExecutorKind::SingleThreaded);
+        });
+    }
+    log_executor("PostUpdate", "WOW_MT_POSTUPDATE", mt_post_update);
+    let mt_extract = multi_threaded_executor(std::env::var("WOW_MT_EXTRACT").ok().as_deref());
+    if let Some(render_app) = app.get_sub_app_mut(bevy::render::RenderApp) {
+        if !mt_extract {
             render_app.edit_schedule(bevy::render::ExtractSchedule, |s| {
                 s.set_executor_kind(bevy::ecs::schedule::ExecutorKind::SingleThreaded);
             });
-            println!(
-                "executor: ExtractSchedule -> single-threaded (the default; WOW_MT_EXTRACT=1 for MT)"
-            );
-        } else {
-            // A missing sub-app would silently flip nothing.
-            eprintln!("executor: no render app — ExtractSchedule flip NOT applied");
         }
+        log_executor("ExtractSchedule", "WOW_MT_EXTRACT", mt_extract);
+    } else {
+        // A missing sub-app would silently flip nothing.
+        eprintln!("executor: no render app — ExtractSchedule flip NOT applied");
     }
 
     // A crate on top of benilla adds its plugins here ([`run_with`]).
@@ -550,4 +575,19 @@ fn launch(build: BuildId, extend: Option<Extension<'_>>) -> AppExit {
     // Returns the app's exit status: a failed capture sets `AppExit::error()`
     // (`capture::drive_capture`), which must not exit 0 with no PNG on disk.
     app.run()
+}
+
+#[cfg(test)]
+mod executor_default_tests {
+    use super::multi_threaded_executor;
+
+    #[test]
+    fn executor_switches_default_to_single_threaded_and_opt_in_to_multi_threaded() {
+        // Unset or `0`: single-threaded, the default on every target.
+        assert!(!multi_threaded_executor(None));
+        assert!(!multi_threaded_executor(Some("0")));
+        // `1` or any other value: multi-threaded.
+        assert!(multi_threaded_executor(Some("1")));
+        assert!(multi_threaded_executor(Some("")));
+    }
 }

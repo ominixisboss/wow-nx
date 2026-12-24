@@ -50,9 +50,11 @@ newlib's malloc lock from ~21 % to ~3 % of its samples. Next:
 - **The call host's parameter checks** (`Appliers::validate_param`, ~4 %): every system that lends the host validates
   its ~70 parts each frame. `Pair::p1_valid` now validates the host once a run (`VmWith` lends through it), and a
   member not lent skips its apply and queue; still to be measured on the console.
-- **Multi-threaded Update/PostUpdate** (`WOW_MT_UPDATE=1`, `WOW_MT_POSTUPDATE=1`, `WOW_MT_EXTRACT=1`): upstream's
-  switches; on the first try the world load crashed, which turned out to happen without them too. Still to measure
-  on the console after the crash fix.
+- **Multi-threaded Update/PostUpdate/ExtractSchedule** (`WOW_MT_UPDATE=1`, `WOW_MT_POSTUPDATE=1`, `WOW_MT_EXTRACT=1`):
+  opt-in switches (any value but `0`); single-threaded stays the default on every target. In the Lichii emulator
+  multi-threaded was slower (25.0–25.8 fps against 32.6–36.4 fps single-threaded on the same 2026-12-23 19:15
+  release NRO). Still to measure on the console
+  with the switches before any target default changes.
 - **Start-up tables**: the first frame spends ~10 s loading them. The shared patch chain is now lock-free
   (`WorldAssets.chain` is an `Arc<Chain>`, reads are `&self`), so the Startup loaders can run together; not measured
   on the console yet.
