@@ -15,6 +15,7 @@ use core::alloc::{GlobalAlloc, Layout};
 use core::cell::Cell;
 use core::ffi::c_void;
 use core::ptr;
+use core::sync::atomic::{AtomicUsize, Ordering};
 
 extern "C" {
     fn malloc(size: usize) -> *mut c_void;
@@ -68,13 +69,32 @@ thread_local! {
 /// The allocator ([`crate`] installs it as the global one on the Switch).
 pub struct Cached;
 
+/// Bytes Rust holds now, by the sizes it asked for: the app's heap use in the Switch memory report
+/// ([`heap_bytes`]). One relaxed atomic per allocation, no lock. newlib's `mallinfo()` counts more (chunk
+/// headers, rounding) but walks the whole heap (about 80 ms at 1.7 GB), so it is no use in a periodic log.
+static LIVE: AtomicUsize = AtomicUsize::new(0);
+
+/// Bytes Rust has allocated and not freed (requested sizes, not class-rounded).
+pub fn heap_bytes() -> usize {
+    LIVE.load(Ordering::Relaxed)
+}
+
+/// Counts a size change from `old_size` to `new_size` bytes.
+fn account(new_size: usize, old_size: usize) {
+    if new_size >= old_size {
+        LIVE.fetch_add(new_size - old_size, Ordering::Relaxed);
+    } else {
+        LIVE.fetch_sub(old_size - new_size, Ordering::Relaxed);
+    }
+}
+
 fn cached(layout: &Layout) -> bool {
     layout.align() <= MALLOC_ALIGN && layout.size() <= LARGEST
 }
 
 unsafe impl GlobalAlloc for Cached {
     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
-        if cached(&layout) {
+        let p: *mut u8 = if cached(&layout) {
             let c = class(layout.size());
             let taken = CACHE.with(|cache| {
                 let head = cache.heads[c].get();
@@ -86,18 +106,23 @@ unsafe impl GlobalAlloc for Cached {
                 head
             });
             if !taken.is_null() {
-                return taken.cast();
+                taken.cast()
+            } else {
+                unsafe { malloc(CLASS_SIZES[c]) }.cast()
             }
-            return unsafe { malloc(CLASS_SIZES[c]) }.cast();
-        }
-        if layout.align() <= MALLOC_ALIGN {
+        } else if layout.align() <= MALLOC_ALIGN {
             unsafe { malloc(layout.size()) }.cast()
         } else {
             unsafe { memalign(layout.align(), layout.size()) }.cast()
+        };
+        if !p.is_null() {
+            LIVE.fetch_add(layout.size(), Ordering::Relaxed);
         }
+        p
     }
 
     unsafe fn dealloc(&self, p: *mut u8, layout: Layout) {
+        LIVE.fetch_sub(layout.size(), Ordering::Relaxed);
         if cached(&layout) {
             let c = class(layout.size());
             let kept = CACHE.with(|cache| {
@@ -123,10 +148,15 @@ unsafe impl GlobalAlloc for Cached {
         if layout.align() <= MALLOC_ALIGN {
             // Within a class the block already fits; above the classes newlib grows it in place when it can.
             if layout.size() <= LARGEST && new_size <= LARGEST && class(layout.size()) == class(new_size) {
+                account(new_size, layout.size());
                 return p;
             }
             if layout.size() > LARGEST && new_size > LARGEST {
-                return unsafe { realloc(p.cast(), new_size) }.cast();
+                let q = unsafe { realloc(p.cast(), new_size) }.cast::<u8>();
+                if !q.is_null() {
+                    account(new_size, layout.size());
+                }
+                return q;
             }
         }
         // SAFETY: as GlobalAlloc::realloc's default: a new block of the new size, the contents, the old one freed.
@@ -154,5 +184,24 @@ mod tests {
             assert!(c == 0 || CLASS_SIZES[c - 1] < size, "{size} could take class {}", c - 1);
         }
         assert!(CLASS_SIZES.windows(2).all(|w| w[0] < w[1]));
+    }
+
+    #[test]
+    fn the_heap_counter_follows_alloc_dealloc_and_realloc() {
+        let a = Cached;
+        let layout = |size| Layout::from_size_align(size, 8).unwrap();
+        let before = heap_bytes();
+        unsafe {
+            let p = a.alloc(layout(100));
+            assert_eq!(heap_bytes(), before + 100);
+            let q = a.realloc(p, layout(100), 200);
+            assert_eq!(heap_bytes(), before + 200);
+            let r = a.realloc(q, layout(200), 150);
+            assert_eq!(heap_bytes(), before + 150, "across classes");
+            let s = a.realloc(r, layout(150), 160);
+            assert_eq!(heap_bytes(), before + 160, "within one class");
+            a.dealloc(s, layout(160));
+            assert_eq!(heap_bytes(), before);
+        }
     }
 }

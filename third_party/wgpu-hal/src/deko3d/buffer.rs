@@ -38,6 +38,7 @@ impl Buffer {
                 let size = u32::try_from(size).map_err(|_| crate::DeviceError::OutOfMemory)?;
                 let block = unsafe { super::mem_block(shared.device, size, BUFFER_MEMORY) }
                     .ok_or(crate::DeviceError::OutOfMemory)?;
+                super::stats::BUFFER_BYTES.fetch_add(size as u64, core::sync::atomic::Ordering::Relaxed);
                 let (gpu, cpu) = unsafe { (dkMemBlockGetGpuAddr(block), dkMemBlockGetCpuAddr(block).cast()) };
                 (Memory::Own(block), gpu, cpu)
             }
@@ -55,7 +56,11 @@ impl Buffer {
     /// Gives the memory back: its block to the system, or its chunk to the pool.
     pub(super) unsafe fn free(self) {
         match self.memory {
-            Memory::Own(block) => unsafe { dkMemBlockDestroy(block) },
+            Memory::Own(block) => {
+                let size = unsafe { dkMemBlockGetSize(block) } as u64;
+                super::stats::BUFFER_BYTES.fetch_sub(size, core::sync::atomic::Ordering::Relaxed);
+                unsafe { super::destroy_block(block) }
+            }
             Memory::Pooled { class, chunk } => self._shared.buffers.lock().give(class, chunk),
         }
     }
@@ -104,6 +109,7 @@ impl Pool {
     unsafe fn take(&mut self, device: DkDevice, class: usize) -> Option<Chunk> {
         if self.free[class].is_empty() {
             let block = unsafe { super::mem_block(device, POOL_BLOCK, BUFFER_MEMORY) }?;
+            super::stats::BUFFER_BYTES.fetch_add(POOL_BLOCK as u64, core::sync::atomic::Ordering::Relaxed);
             self.blocks.push(block);
             let (gpu, cpu) = unsafe { (dkMemBlockGetGpuAddr(block), dkMemBlockGetCpuAddr(block).cast::<u8>()) };
             let size = 1u32 << (class as u32 + SMALLEST);
@@ -122,7 +128,9 @@ impl Pool {
     /// Frees the blocks; the device goes next (`Shared`'s drop).
     pub(super) unsafe fn destroy(&mut self) {
         for block in self.blocks.drain(..) {
-            unsafe { dkMemBlockDestroy(block) };
+            let size = unsafe { dkMemBlockGetSize(block) } as u64;
+            super::stats::BUFFER_BYTES.fetch_sub(size, core::sync::atomic::Ordering::Relaxed);
+            unsafe { super::destroy_block(block) };
         }
     }
 }

@@ -21,6 +21,15 @@ mod horizon {
     extern "C" {
         // libnx (switch/kernel/random.h): bytes from the kernel's entropy, seeded once by libnx.
         fn randomGet(buf: *mut c_void, len: usize);
+        // memory.c: the process's used and total memory in bytes; 0 on success, -1 when refused.
+        fn wownx_process_memory(used: *mut u64, total: *mut u64) -> c_int;
+    }
+
+    /// The process's memory in bytes: `(used, total)`. `None` when the system refuses the query.
+    pub fn process_memory() -> Option<(u64, u64)> {
+        let (mut used, mut total) = (0u64, 0u64);
+        let rc = unsafe { wownx_process_memory(&mut used, &mut total) };
+        (rc == 0).then_some((used, total))
     }
 
     /// `getrandom(2)`: std seeds its hash maps with it.
@@ -58,3 +67,10 @@ mod horizon {
         Ok(())
     }
 }
+
+/// The process's memory use (`svcGetInfo`) and the Rust heap's bytes ([`alloc::heap_bytes`]), for the Switch memory
+/// report in `benilla.txt` (benilla-app's switch.rs).
+#[cfg(target_os = "horizon")]
+pub use alloc::heap_bytes;
+#[cfg(target_os = "horizon")]
+pub use horizon::process_memory;

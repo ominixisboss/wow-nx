@@ -68,6 +68,10 @@ pub(super) mod live {
 pub(super) mod stats {
     use core::sync::atomic::{AtomicU64, Ordering::Relaxed};
     pub static BLOCKS: AtomicU64 = AtomicU64::new(0);
+    /// Live memory blocks, in bytes: every block, then the two big owners (textures, buffers).
+    pub static LIVE_BYTES: AtomicU64 = AtomicU64::new(0);
+    pub static TEXTURE_BYTES: AtomicU64 = AtomicU64::new(0);
+    pub static BUFFER_BYTES: AtomicU64 = AtomicU64::new(0);
     pub static RING_WAITS: AtomicU64 = AtomicU64::new(0);
     pub static SUBMITS: AtomicU64 = AtomicU64::new(0);
     pub static SUBMIT_TICKS: AtomicU64 = AtomicU64::new(0);
@@ -197,7 +201,17 @@ pub(super) unsafe fn mem_block(device: DkDevice, size: u32, flags: u32) -> Optio
     maker.flags = flags;
     stats::BLOCKS.fetch_add(1, core::sync::atomic::Ordering::Relaxed);
     let mem_block = unsafe { dkMemBlockCreate(&maker) };
+    if !mem_block.is_null() {
+        stats::LIVE_BYTES.fetch_add(size as u64, core::sync::atomic::Ordering::Relaxed);
+    }
     (!mem_block.is_null()).then_some(mem_block)
+}
+
+/// Frees a memory block and takes its size out of the live total.
+pub(super) unsafe fn destroy_block(block: DkMemBlock) {
+    let size = unsafe { dkMemBlockGetSize(block) } as u64;
+    stats::LIVE_BYTES.fetch_sub(size, core::sync::atomic::Ordering::Relaxed);
+    unsafe { dkMemBlockDestroy(block) };
 }
 
 unsafe extern "C" fn debug_callback(
@@ -334,13 +348,13 @@ impl Drop for Shared {
             dkQueueWaitIdle(self.queue);
             dkQueueDestroy(self.queue);
             self.buffers.get_mut().destroy();
-            dkMemBlockDestroy(self.timing.get_mut().memory);
-            dkMemBlockDestroy(self.zeros);
-            dkMemBlockDestroy(self.code.get_mut().mem_block);
+            destroy_block(self.timing.get_mut().memory);
+            destroy_block(self.zeros);
+            destroy_block(self.code.get_mut().mem_block);
             let d = self.descriptors.get_mut();
-            dkMemBlockDestroy(d.images);
-            dkMemBlockDestroy(d.samplers);
-            dkMemBlockDestroy(self.ubo);
+            destroy_block(d.images);
+            destroy_block(d.samplers);
+            destroy_block(self.ubo);
             dkDeviceDestroy(self.device);
         }
         log::warn!("deko3d: device destroyed");
@@ -488,6 +502,17 @@ pub fn screen_shown() -> bool {
 /// Frames a second and GPU ms a frame over the last few frames, for benilla-app's overlay.
 pub fn frame_rate() -> (f32, f32) {
     stats::frame_rate()
+}
+
+/// The GPU memory deko3d holds now, in bytes: every live block, and the parts that are textures and buffers
+/// (`DkMemBlockFlags_Image` blocks made by `create_texture`, and the buffer blocks with the small-buffer pool).
+pub fn memory_stats() -> (u64, u64, u64) {
+    use core::sync::atomic::Ordering::Relaxed;
+    (
+        stats::LIVE_BYTES.load(Relaxed),
+        stats::TEXTURE_BYTES.load(Relaxed),
+        stats::BUFFER_BYTES.load(Relaxed),
+    )
 }
 
 /// Holds every acquire and present until the guard drops (benilla-app's switch.rs, around the system keyboard).
@@ -852,9 +877,9 @@ impl Surface {
             unsafe {
                 dkQueueWaitIdle(c.queue);
                 dkSwapchainDestroy(c.dk);
-                dkMemBlockDestroy(c.memory);
+                destroy_block(c.memory);
                 if let Some(p) = c.picture {
-                    dkMemBlockDestroy(p.memory);
+                    destroy_block(p.memory);
                 }
             }
         }
@@ -890,7 +915,7 @@ unsafe fn run_once(shared: &Shared, record: impl FnOnce(DkCmdBuf)) {
             dkCmdBufDestroy(cmd);
         }
     }
-    unsafe { dkMemBlockDestroy(memory) };
+    unsafe { destroy_block(memory) };
 }
 
 /// Fills swapchain images with the start's picture, or black without one: until the app's own frames are shown
@@ -956,7 +981,7 @@ impl StartPicture {
             n
         };
         if read != bytes {
-            unsafe { dkMemBlockDestroy(staging) };
+            unsafe { destroy_block(staging) };
             return None;
         }
         let mut maker = unsafe { core::mem::zeroed::<DkImageLayoutMaker>() };
@@ -968,7 +993,7 @@ impl StartPicture {
         unsafe { dkImageLayoutInitialize(&mut layout, &maker) };
         let size = align_up(unsafe { dkImageLayoutGetSize(&layout) }, DK_MEMBLOCK_ALIGNMENT as u64) as u32;
         let Some(memory) = (unsafe { mem_block(shared.device, size, DkMemBlockFlags_GpuCached | DkMemBlockFlags_Image) }) else {
-            unsafe { dkMemBlockDestroy(staging) };
+            unsafe { destroy_block(staging) };
             return None;
         };
         let mut image = Box::new(unsafe { core::mem::zeroed::<DkImage>() });
@@ -981,7 +1006,7 @@ impl StartPicture {
                 let rect = DkImageRect { x: 0, y: 0, z: 0, width: Self::WIDTH, height: Self::HEIGHT, depth: 1 };
                 dkCmdBufCopyBufferToImage(cmd, &from, &view, &rect, 0);
             });
-            dkMemBlockDestroy(staging);
+            destroy_block(staging);
         }
         Some(StartPicture { image, memory })
     }
@@ -1029,7 +1054,7 @@ impl crate::Surface for Surface {
         unsafe { dkSwapchainMakerDefaults(&mut sm, dk, self.window, pointers.as_ptr(), count) };
         let swapchain = unsafe { dkSwapchainCreate(&sm) };
         if swapchain.is_null() {
-            unsafe { dkMemBlockDestroy(memory) };
+            unsafe { destroy_block(memory) };
             return Err(crate::SurfaceError::Other("dkSwapchainCreate"));
         }
         let interval = if config.present_mode == wgt::PresentMode::Immediate { 0 } else { 1 };
@@ -1393,6 +1418,7 @@ impl crate::Device for Device {
         let size = u32::try_from(size).map_err(|_| crate::DeviceError::OutOfMemory)?;
         let memory = unsafe { mem_block(dk, size, DkMemBlockFlags_GpuCached | DkMemBlockFlags_Image) }
             .ok_or(crate::DeviceError::OutOfMemory)?;
+        stats::TEXTURE_BYTES.fetch_add(size as u64, core::sync::atomic::Ordering::Relaxed);
         let mut image = Box::new(unsafe { core::mem::zeroed::<DkImage>() });
         unsafe { dkImageInitialize(&mut *image, &layout, memory, 0) };
         Ok(Texture {
@@ -1410,7 +1436,9 @@ impl crate::Device for Device {
     }
     unsafe fn destroy_texture(&self, texture: Texture) {
         if let Some(b) = texture.mem_block {
-            unsafe { dkMemBlockDestroy(b) };
+            let size = unsafe { dkMemBlockGetSize(b) } as u64;
+            stats::TEXTURE_BYTES.fetch_sub(size, core::sync::atomic::Ordering::Relaxed);
+            unsafe { destroy_block(b) };
         }
     }
     unsafe fn add_raw_texture(&self, _texture: &Texture) {}

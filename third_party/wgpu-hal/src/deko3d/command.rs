@@ -307,7 +307,7 @@ impl Drop for CommandEncoder {
         unsafe {
             dkCmdBufDestroy(self.cmdbuf);
             for (b, _) in self.memory.blocks.drain(..) {
-                dkMemBlockDestroy(b);
+                super::destroy_block(b);
             }
         }
     }
@@ -435,7 +435,7 @@ impl crate::CommandEncoder for CommandEncoder {
         let mut blocks = core::mem::take(&mut self.memory.blocks).into_iter();
         if let Some((b, size)) = blocks.next() {
             for (rest, _) in blocks {
-                unsafe { dkMemBlockDestroy(rest) };
+                unsafe { super::destroy_block(rest) };
             }
             unsafe { dkCmdBufAddMemory(self.cmdbuf, b, 0, size) };
             self.memory.blocks.push((b, size));

@@ -108,7 +108,7 @@ impl Plugin for SwitchPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(PreUpdate, give_window_handle)
             .add_systems(PostUpdate, pin_window.before(bevy::camera::CameraUpdateSystems))
-            .add_systems(Last, log_ui_geometry)
+            .add_systems(Last, (log_ui_geometry, log_memory))
             .add_systems(PreUpdate, input::read.before(bevy::input::InputSystems))
             .add_systems(Update, input::system_keyboard.after(crate::ui_script::UiInput))
             .add_systems(Update, input::fps_overlay.in_set(crate::ui_pass::UiQuadAppend))
@@ -151,6 +151,37 @@ fn log_ui_geometry(
         w.resolution.physical_height(),
         w.resolution.scale_factor(),
         ui.as_deref().unwrap_or("not up")
+    );
+}
+
+/// Every 10 s, the memory in use against the Switch's 4 GB shared memory: the process's own memory (libnx
+/// `svcGetInfo`), the Rust heap (benilla-horizon's allocator counts the bytes it holds), deko3d's live memory
+/// blocks (textures and buffers apart), and the UI's Lua heap. Logged to `benilla.txt`, so a console run shows
+/// where the budget goes.
+fn log_memory(
+    script: Option<NonSend<benilla_ui::script::UiScript>>,
+    time: Res<Time<bevy::time::Real>>,
+    mut next: Local<f32>,
+) {
+    let now = time.elapsed_secs();
+    if now < *next {
+        return;
+    }
+    *next = now + 10.0;
+    let process = match benilla_horizon::process_memory() {
+        Some((used, total)) => format!("{} / {} MiB", used >> 20, total >> 20),
+        None => "unavailable".to_owned(),
+    };
+    let heap = benilla_horizon::heap_bytes();
+    let (gpu, textures, buffers) = wgpu_hal::gles::memory_stats();
+    let lua = script.as_ref().map(|s| s.lua().used_memory()).unwrap_or(0);
+    info!(
+        "switch: memory: process {process}; heap {} MiB; deko3d {} MiB (textures {}, buffers {}); lua {:.1} MiB",
+        heap >> 20,
+        gpu >> 20,
+        textures >> 20,
+        buffers >> 20,
+        lua as f64 / (1024.0 * 1024.0),
     );
 }
 
