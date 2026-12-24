@@ -150,14 +150,33 @@ impl ClutterConfig {
     }
 }
 
+/// The default density multiplier: `WOW_CLUTTER_DENSITY` (`env`) wins, else 2.0 (the panel's
+/// Medium, see [`ClutterConfig`]), or [`FPS60_DENSITY`] with the 60 fps mode on.
+const FPS60_DENSITY: f32 = 0.5;
+
+fn default_density(env: Option<f32>, sixty: bool) -> f32 {
+    match env {
+        Some(d) => d.max(0.0),
+        None if sixty => FPS60_DENSITY,
+        None => 2.0,
+    }
+}
+
 impl Default for ClutterConfig {
     fn default() -> Self {
         let env = |k: &str| std::env::var(k).ok().and_then(|s| s.parse::<f32>().ok());
+        let sixty = crate::fps60::enabled();
+        let density_env = env("WOW_CLUTTER_DENSITY");
+        static LOGGED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+        if density_env.is_none() && sixty && LOGGED.get_or_init(|| true) == &true {
+            info!("fps60: clutter density 0.5 (WOW_CLUTTER_DENSITY overrides)");
+        }
         Self {
             // Deviation: ×2, `frillDensity` 32 (the panel's Medium), because a fresh install's
             // `hwDetect` value (24 from `VideoHardware.dbc`, 8 on the weakest parts) is on no panel
-            // stop, and Medium is the nearest stop no sparser.
-            density: env("WOW_CLUTTER_DENSITY").unwrap_or(2.0).max(0.0),
+            // stop, and Medium is the nearest stop no sparser. The opt-in 60 fps mode drops it to
+            // 0.5, a quarter of Medium, to cut the clutter build and draw cost.
+            density: default_density(density_env, sixty),
             alpha_ref: env("WOW_CLUTTER_ALPHA")
                 .unwrap_or(DETAIL_DOODAD_ALPHA_REF)
                 .clamp(0.0, 1.0),
@@ -543,6 +562,17 @@ pub(crate) fn stream_chunk_clutter(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The density default is the panel's Medium (2.0), or 0.5 in 60 fps mode; the env lever
+    /// wins in either mode.
+    #[test]
+    fn the_density_default_is_medium_or_0_5_in_60_fps_mode() {
+        assert_eq!(default_density(None, false), 2.0);
+        assert_eq!(default_density(None, true), FPS60_DENSITY);
+        assert_eq!(default_density(Some(3.0), true), 3.0);
+        assert_eq!(default_density(Some(0.0), true), 0.0);
+        assert_eq!(default_density(Some(-1.0), true), 0.0);
+    }
 
     /// The fade ramp `wow_model.wgsl` evaluates, mirrored as a pin on its constants.
     fn ramp(z: f32, far: f32) -> f32 {

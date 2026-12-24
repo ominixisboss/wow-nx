@@ -889,23 +889,34 @@ impl Plugin for CvarPlugin {
     }
 }
 
+/// Logs the 60 fps multisampling gate once.
+fn log_fps60_msaa() {
+    static ONCE: std::sync::OnceLock<()> = std::sync::OnceLock::new();
+    ONCE.get_or_init(|| {
+        info!("fps60: gxMultisample 1 (multisampling off; the saved value is not changed)");
+    });
+}
+
 /// What the environment took for this session and its value, read off the knobs the env levers
 /// seeded (`RenderScale::default()` reads `$WOW_RENDER_SCALE`, …). A lever whose resource is absent
 /// still marks its row, so the file cannot apply over the env.
 fn session_values(world: &World) -> Vec<(&'static str, Option<String>)> {
     let set = |k: &str| std::env::var_os(k).is_some();
     let flag = |b: bool| if b { "1" } else { "0" }.to_string();
+    // The 60 fps mode's own defaults (render scale, farclip, clutter) are session-owned like the
+    // env levers, so turning the mode off never leaves them pinned in the file.
+    let sixty = benilla_world::fps60::enabled();
     let mut out: Vec<(&'static str, Option<String>)> = Vec::new();
     if set("WOW_UI_SCALE") {
         let v = world.get_resource::<crate::ui_script::UiScaleCvar>();
         out.push(("uiScale", v.map(|s| s.0.to_string())));
     }
-    if set("WOW_FARCLIP") {
+    if set("WOW_FARCLIP") || sixty {
         let v = world.get_resource::<benilla_world::view::ViewDistance>();
         out.push(("farclip", v.map(|s| s.farclip.to_string())));
     }
     // The clutter lever takes both spellings of its knob; an off-grid multiplier seeds off-grid.
-    if set("WOW_CLUTTER_DENSITY") {
+    if set("WOW_CLUTTER_DENSITY") || sixty {
         let v = world.get_resource::<benilla_world::clutter::ClutterConfig>();
         out.push(("WorldDetail", v.map(|c| (c.density - 1.0).to_string())));
         out.push(("frillDensity", v.map(|c| c.frill_density().to_string())));
@@ -938,8 +949,12 @@ fn session_values(world: &World) -> Vec<(&'static str, Option<String>)> {
     if set("WOW_MSAA") {
         let v = world.get_resource::<benilla_world::view::MsaaSetting>();
         out.push(("gxMultisample", v.map(|m| m.samples.to_string())));
+    } else if sixty {
+        // 60 fps mode: multisampling off (gxMultisample 1), whatever the file says.
+        log_fps60_msaa();
+        out.push(("gxMultisample", Some("1".to_string())));
     }
-    if set("WOW_RENDER_SCALE") {
+    if set("WOW_RENDER_SCALE") || sixty {
         let v = world.get_resource::<crate::world_backdrop::RenderScale>();
         out.push(("renderScale", v.map(|r| r.0.to_string())));
     }
@@ -2757,7 +2772,9 @@ mod tests {
     /// What a CVar host reads from the environment when it is built and when it loads
     /// ([`session_values`], [`crate::video::windowed_env`], [`crate::local_state::home`]); the
     /// persistence variables are `ENV_LOCK`'s own, the window ones are the capture tests'.
-    const HOST_ENV: [&str; 13] = [
+    const HOST_ENV: [&str; 15] = [
+        "WOWNX_FPS60",
+        "WOW_FPS60",
         "WOW_WIN",
         "WOW_CAPTURE",
         "WOW_CAPTURE_UI",

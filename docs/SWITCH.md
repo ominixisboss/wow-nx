@@ -64,6 +64,12 @@ newlib's malloc lock from ~21 % to ~3 % of its samples. Next:
   Bevy's pass suffix; plain `StandardMaterial` draws stay `pbr_*`. Which subsystem costs the GPU time still needs a
   console profile (`WOWNX_GPU_PIPELINES=1`). Bevy's PBR fragment shader is 93 registers after folding its dead shadow
   paths (from 104).
+- **60 fps option** (`WOWNX_FPS60=1` or `WOW_FPS60=1` in `benilla.env`; off by default): renders the world at
+  render scale 0.5, skips FFX glow, lowers farclip to 200 and clutter density to 0.5, quarters the cloud-kernel regen,
+  halves particle emission, runs the creature ground clamp every 2nd frame and the remaining per-frame schedules
+  single-threaded, turns blob shadows off, sets the weather spawn rate to 0, runs the UI `OnUpdate` walk every 2nd
+  frame (its time joins the next tick) and forces `gxMultisample` 1 for the session. Every lever logs one `fps60:`
+  line. See `docs/SWITCH-30FPS.md`; the console run gives the number.
 - Pipelines built in the first frames are hidden behind the loading picture; a warm cache of translated shaders would
   shorten the start.
 - Upstream #1865 (frame pacer) is CPU per frame; left to upstream. Zone events are not a per-frame cost here:

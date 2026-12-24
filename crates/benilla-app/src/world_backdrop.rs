@@ -40,17 +40,28 @@ pub(crate) const RENDER_SCALE_RANGE: std::ops::RangeInclusive<f32> = 0.25..=4.0;
 /// applied to the ratio ([`render_target_for`]) so the picture shrinks rather than reshapes.
 const MAX_RENDER_AXIS: u32 = 8192;
 
+/// The default render scale of the opt-in 60 fps mode (`WOWNX_FPS60=1` / `WOW_FPS60=1`,
+/// [`benilla_world::fps60::enabled`]): the world renders at half each axis, the UI stays native.
+const FPS60_RENDER_SCALE: f32 = 0.5;
+
+/// The render scale a run starts at: `$WOW_RENDER_SCALE` when it parses to a finite float, else
+/// [`FPS60_RENDER_SCALE`] under the 60 fps mode, else 1.0, clamped to [`RENDER_SCALE_RANGE`].
+fn default_scale(env: Option<&str>, fps60: bool) -> f32 {
+    let scale = env
+        .and_then(|v| v.parse::<f32>().ok())
+        .filter(|v| v.is_finite())
+        .unwrap_or(if fps60 { FPS60_RENDER_SCALE } else { 1.0 });
+    scale.clamp(*RENDER_SCALE_RANGE.start(), *RENDER_SCALE_RANGE.end())
+}
+
 impl Default for RenderScale {
-    /// `$WOW_RENDER_SCALE` overrides the default for the session only, never into `config.toml`.
+    /// `$WOW_RENDER_SCALE` overrides the default for the session only, never into `config.toml`;
+    /// with neither the env nor the 60 fps mode the default is 1.0.
     fn default() -> Self {
-        let scale = std::env::var("WOW_RENDER_SCALE")
-            .ok()
-            .and_then(|v| v.parse::<f32>().ok())
-            .filter(|v| v.is_finite())
-            .map_or(1.0, |v| {
-                v.clamp(*RENDER_SCALE_RANGE.start(), *RENDER_SCALE_RANGE.end())
-            });
-        Self(scale)
+        Self(default_scale(
+            std::env::var("WOW_RENDER_SCALE").ok().as_deref(),
+            benilla_world::fps60::enabled(),
+        ))
     }
 }
 
@@ -264,6 +275,11 @@ pub(crate) fn on_cvar(
 
 impl Plugin for WorldBackdropPlugin {
     fn build(&self, app: &mut App) {
+        if benilla_world::fps60::enabled() && std::env::var_os("WOW_RENDER_SCALE").is_none() {
+            info!(
+                "fps60: render scale default {FPS60_RENDER_SCALE} (set WOW_RENDER_SCALE to override)"
+            );
+        }
         app.init_resource::<RenderScale>()
             .add_systems(Startup, setup_backdrop)
             .add_systems(
@@ -298,6 +314,19 @@ mod tests {
             RenderAssetUsages::RENDER_WORLD,
             "the CPU copy of a texture nothing reads is dropped once the render world has it"
         );
+    }
+
+    /// The default render scale: 1.0 plain, 0.5 under the 60 fps mode, and `$WOW_RENDER_SCALE`
+    /// ahead of both and clamped.
+    #[test]
+    fn the_default_render_scale_is_one_plain_and_half_under_the_sixty_mode() {
+        assert_eq!(default_scale(None, false), 1.0);
+        assert_eq!(default_scale(None, true), 0.5);
+        assert_eq!(default_scale(Some("0.75"), true), 0.75);
+        assert_eq!(default_scale(Some("9"), true), *RENDER_SCALE_RANGE.end());
+        assert_eq!(default_scale(Some("0.01"), false), *RENDER_SCALE_RANGE.start());
+        assert_eq!(default_scale(Some("nonsense"), false), 1.0);
+        assert_eq!(default_scale(Some("nonsense"), true), 0.5);
     }
 
     #[test]

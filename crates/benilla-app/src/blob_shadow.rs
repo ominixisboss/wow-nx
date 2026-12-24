@@ -135,6 +135,9 @@ pub(crate) struct BlobShadowPlugin;
 
 impl Plugin for BlobShadowPlugin {
     fn build(&self, app: &mut App) {
+        if benilla_world::fps60::enabled() {
+            info!("fps60: blob shadows off (shadowLOD 0 gate: records stay empty, no shadow decals draw)");
+        }
         app.init_resource::<ShadowSettings>()
             .add_systems(Startup, setup_shadow_assets)
             .add_systems(
@@ -208,9 +211,10 @@ fn sync_shadows(
     }
 }
 
-/// The entry's gate (`0x6d7904`-`0x6d790a`): it draws only while `shadowLOD` is 1.
+/// The entry's gate (`0x6d7904`-`0x6d790a`): it draws only while `shadowLOD` is 1. The 60 fps
+/// option closes it regardless of the CVar, so no unit casts a shadow in that mode.
 fn shadow_lod_on(settings: Res<ShadowSettings>) -> bool {
-    settings.lod == 1
+    settings.lod == 1 && !benilla_world::fps60::enabled()
 }
 
 /// At any `shadowLOD` but 1 no unit casts a shadow: every record is emptied, and rebuilt from

@@ -38,6 +38,20 @@ fn splice_verify_enabled() -> bool {
     *ON.get_or_init(|| std::env::var_os("WOW_UI_SPLICE_VERIFY").is_some())
 }
 
+/// The 60 fps option's UI cadence: with `WOWNX_FPS60=1` the `OnUpdate` walk and its kind updates
+/// run every 2nd frame, and the skipped frame's time joins the next tick, so `elapsed` and the
+/// `GetTime()` clock stay on real time. Off: every frame.
+fn ui_walk_strided() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| {
+        let on = benilla_world::fps60::enabled();
+        if on {
+            info!("fps60: UI OnUpdate walk every 2nd frame (the skipped frame's time joins the next tick)");
+        }
+        on
+    })
+}
+
 /// `WOW_UI_PICK=<x>,<y>[,<r>]`: log every quad whose rect covers that point, or comes within `r`
 /// px, once per `z` key; logical window px, y-down, as [`convert_entry`]'s `rect`.
 fn ui_pick_point() -> Option<(Vec2, f32)> {
@@ -466,6 +480,8 @@ pub(super) fn tick_script(
     loading: Option<Res<crate::loading_screen::LoadingScreen>>,
     // The display size the display handler last ran for (`0x492e90`).
     mut last_display: Local<Option<(u32, u32)>>,
+    // The time of frames whose `OnUpdate` walk the 60 fps option skipped, added to the next tick.
+    mut walk_pending: Local<f32>,
 ) {
     let covered = loading.is_some_and(|l| l.hides_interface());
     let (ui_scale, widescreen) = {
@@ -566,10 +582,18 @@ pub(super) fn tick_script(
             }
             // Under the loading screen the pass calls no `OnUpdate` and drops the frame's time
             // (`0x4424b9`, `0x4426c3`), so the first walk after the reveal gets one frame's.
+            let dt = step.delta.as_secs_f32();
             if covered {
-                script.tick_covered(step.delta.as_secs_f32());
+                *walk_pending = 0.0;
+                script.tick_covered(dt);
+            } else if ui_walk_strided() && !benilla_world::fps60::due(2) {
+                // 60 fps mode, skipped frame: the clock and queued events still advance; the walk
+                // waits and this frame's time joins the next tick.
+                script.tick_covered(dt);
+                *walk_pending += dt;
             } else {
-                script.tick(step.delta.as_secs_f32());
+                let dt = dt + std::mem::take(&mut *walk_pending);
+                script.tick(dt);
             }
         }
         // The VM's clock anchored at the instant the paced clock stands at, which moves by the same

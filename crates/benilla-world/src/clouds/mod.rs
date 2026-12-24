@@ -52,6 +52,13 @@ pub struct CloudsPlugin;
 
 impl Plugin for CloudsPlugin {
     fn build(&self, app: &mut App) {
+        if crate::fps60::enabled() {
+            info!(
+                "fps60: cloud kernel regen {} rows per fire (was {}); the field turns 4x slower",
+                kernel::ROWS_PER_TICK_FPS60,
+                kernel::ROWS_PER_TICK
+            );
+        }
         app.add_plugins(MaterialPlugin::<layer::CloudMaterial>::default())
             .init_resource::<CloudCoverage>()
             .add_systems(Startup, layer::setup_cloud_layer.after(AssetSet::Open))

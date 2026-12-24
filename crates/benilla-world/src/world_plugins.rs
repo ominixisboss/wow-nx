@@ -54,6 +54,8 @@ impl PluginGroup for WorldPlugins {
             // The ground-fx decal lane, which orders itself on the billboard place set.
             .add(crate::ground_fx::plugin)
             .add(crate::frame_pace::plugin)
+            // The 60 fps mode's frame counter (no-op without `WOWNX_FPS60`).
+            .add(crate::fps60::plugin)
             // The skin palette: every rig's joint matrices, skinned in `wow_model.wgsl` in place of
             // Bevy's `SkinnedMesh`.
             .add(crate::rig_palette::plugin)

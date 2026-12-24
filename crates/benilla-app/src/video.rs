@@ -790,7 +790,9 @@ pub(crate) fn apply_present_mode(
     adapter: Option<Res<RenderAdapterInfo>>,
     mut pacing: ResMut<RefreshPacing>,
     mut windows: Query<&mut Window, With<PrimaryWindow>>,
+    monitors: Query<&Monitor>,
     mut last_restart: Local<u32>,
+    mut logged_sixty: Local<bool>,
 ) {
     // A `RestartGx()` re-asserts even when nothing moved.
     let forced = std::mem::replace(&mut *last_restart, restarts.0) != restarts.0;
@@ -826,6 +828,20 @@ pub(crate) fn apply_present_mode(
             } else {
                 ""
             }
+        );
+    }
+    // The 60 fps mode has no frame cap here: the pacer snaps to whatever cadence the display
+    // shows, and `Fifo` waits for the next refresh while `AutoNoVsync` runs flat out. Say what
+    // is in force once, so a log shows why a run sat at 30 or reached 60.
+    if benilla_world::fps60::enabled() && !*logged_sixty {
+        *logged_sixty = true;
+        let period = refresh_period(monitors.iter().map(|m| m.refresh_rate_millihertz));
+        info!(
+            "fps60: present {:?} (vsync {}), refresh {:.0} Hz, pacer paced={}; no 60 fps cap",
+            window.present_mode,
+            if cfg.vsync { "on" } else { "off" },
+            1.0 / period.as_secs_f64(),
+            choice.paced
         );
     }
 }

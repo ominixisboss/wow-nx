@@ -823,6 +823,29 @@ pub(in crate::net) fn ground_clamp_creatures(
         Without<crate::entities::mount::MountBody>,
     >,
 ) {
+    // 60 fps mode: the walkers' sweeps and settle rays run on every second frame; the frame
+    // between holds each walker on its last grounded Y (the spline sampler has just written the
+    // wire Z again). Idle bodies are cached anyway, so only the walking population is staggered.
+    if ground_work_staggered() && !benilla_world::fps60::due(2) {
+        for (_, _, spline, mut t, clamped, _, _, _, mut motion) in &mut q {
+            if spline.is_none() {
+                continue;
+            }
+            let Some(c) = clamped.as_deref() else {
+                continue;
+            };
+            if c.path.is_none() {
+                continue; // not a walker: nothing rewrote its Y this frame
+            }
+            if t.translation.y != c.y_written {
+                t.translation.y = c.y_written;
+                if let Some(rm) = motion.as_deref_mut() {
+                    rm.wow_pos = bevy_to_wow(t.translation);
+                }
+            }
+        }
+        return;
+    }
     let cost = clamp_cost_enabled();
     let legacy = clamp_seat_disabled();
     let t0 = cost.then(std::time::Instant::now);
@@ -1060,6 +1083,24 @@ fn clamp_trace_display() -> Option<u32> {
     *ID.get_or_init(|| std::env::var("WOW_CLAMP_TRACE").ok()?.trim().parse().ok())
 }
 
+/// Whether the 60 fps mode runs the creature ground clamp and swim marks every second frame
+/// (`benilla_world::fps60::enabled()`); logged once. The walker's two-frame displacement is
+/// still its whole step (`grounded_step` takes the distance, not a rate), so the step-up and
+/// the settle answer stay right; only the update rate halves.
+fn ground_work_staggered() -> bool {
+    static ON: OnceLock<bool> = OnceLock::new();
+    *ON.get_or_init(|| {
+        let on = benilla_world::fps60::enabled();
+        if on {
+            info!(
+                "fps60: creature ground clamp and swim marks every 2nd frame \
+                 (walkers hold their last grounded Y on the frame between)"
+            );
+        }
+        on
+    })
+}
+
 /// Whether the ground-clamp meter is armed (`WOW_CLAMP_COST`). Read once, then a relaxed bool.
 fn clamp_cost_enabled() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
@@ -1185,6 +1226,11 @@ pub(in crate::net) fn mark_swimming_creatures(
         for e in &stamped {
             commands.entity(e).remove::<SwimEvaluated>();
         }
+    }
+    // 60 fps mode: a moving unit's depth question is asked every second frame; a one-frame late
+    // swim mark is invisible and the stamp gate re-asks as soon as the unit moves again.
+    if ground_work_staggered() && !benilla_world::fps60::due(2) {
+        return;
     }
     for (e, net, t, collision, store, marked, evaluated, splined, clamped, embodied, motion) in
         &units

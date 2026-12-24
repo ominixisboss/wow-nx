@@ -33,6 +33,12 @@ pub struct ViewThrottled;
 /// A backstop cap on one emitter's live particles; a campfire's steady state is about 30 + 24.
 const MAX_PARTICLES: usize = 1024;
 
+/// 60 fps mode's emission scalar: every emitter's birth rate, and so its steady-state pool, its
+/// per-frame integration and its quads or instances, is halved. It multiplies the live
+/// `particleDensity`/`spellEffectLevel` scalar rather than replacing it, so a CVar cut still
+/// stacks; the draw-set and over-life ramps are untouched.
+pub(crate) const FPS60_EMISSION: f32 = 0.5;
+
 /// The emission scalar `[0x87d5fc]`, which the `particleDensity` handler (`0x688fb0`) and the
 /// `spellEffectLevel` handler (`0x689510`) both write through `0x7adfb0`, the last write winning.
 /// benilla registers only `spellEffectLevel`.
@@ -682,6 +688,9 @@ pub struct ParticlePlugin;
 
 impl Plugin for ParticlePlugin {
     fn build(&self, app: &mut App) {
+        if crate::fps60::enabled() {
+            info!("fps60: particle emission density x{FPS60_EMISSION}");
+        }
         app.add_plugins(render::EffectLanePlugin)
             .init_resource::<ParticleTuning>()
             .init_resource::<buffer::EffectQuads>()

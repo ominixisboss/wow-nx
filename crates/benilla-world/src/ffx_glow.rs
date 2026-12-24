@@ -322,9 +322,20 @@ fn ensure_ffx_glow(
     mut with: Query<&mut FfxGlow>,
 ) {
     // `WOW_NO_FFX`, a perf lever: every camera drops to `UI_PANE`, no blur and no glow add, but
-    // keeps the combine, which is the frame's decode and the UI camera's ground.
+    // keeps the combine, which is the frame's decode and the UI camera's ground. The opt-in
+    // 60 fps mode (`benilla_world::fps60`) arms the same lever: the three ¼-res filter passes
+    // and the combine's glow add are skipped; the decode stays, so the frame keeps its ground.
     static NO_FFX: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    if *NO_FFX.get_or_init(|| std::env::var_os("WOW_NO_FFX").is_some()) {
+    if *NO_FFX.get_or_init(|| {
+        if std::env::var_os("WOW_NO_FFX").is_some() {
+            return true;
+        }
+        let on = crate::fps60::enabled();
+        if on {
+            info!("fps60: ffx glow off — no blur, no glow add, decode kept");
+        }
+        on
+    }) {
         for mut glow in &mut with {
             if glow.gain_scale != 0.0 || glow.state != FfxState::None {
                 *glow = FfxGlow::UI_PANE;

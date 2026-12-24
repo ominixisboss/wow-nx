@@ -112,6 +112,14 @@ pub struct WeatherState {
 /// The `weatherDensity` quality table (`0x67b870`): the spawn-rate gain `K` in `rate = K·P·grade`.
 const DENSITY_GAIN: [f32; 4] = [0.1, 0.33, 0.66, 1.0];
 
+/// Logs the 60 fps weather gate once.
+fn log_fps60_weather_off() {
+    static ONCE: std::sync::OnceLock<()> = std::sync::OnceLock::new();
+    ONCE.get_or_init(|| {
+        info!("fps60: weather spawn rate 0 (rain, snow and mist spawn nothing; live particles drain)");
+    });
+}
+
 impl Default for WeatherState {
     fn default() -> Self {
         Self {
@@ -163,8 +171,13 @@ impl WeatherState {
         self.sky_density = self.sky.value(now);
     }
 
-    /// The spawn-rate gain `K` for the current `weather_density`.
+    /// The spawn-rate gain `K` for the current `weather_density`. In the 60 fps option it is 0:
+    /// rain, snow and mist spawn nothing new and the particles already out drain by their life.
     pub(crate) fn density_gain(&self) -> f32 {
+        if crate::fps60::enabled() {
+            log_fps60_weather_off();
+            return 0.0;
+        }
         DENSITY_GAIN[usize::from(self.weather_density.min(3))]
     }
 

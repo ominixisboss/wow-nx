@@ -557,6 +557,29 @@ fn launch(build: BuildId, extend: Option<Extension<'_>>) -> AppExit {
         // A missing sub-app would silently flip nothing.
         eprintln!("executor: no render app — ExtractSchedule flip NOT applied");
     }
+    // 60 fps mode: the other per-frame schedules of the main app run single-threaded too. Update,
+    // PostUpdate and ExtractSchedule already are; these five keep Bevy's multi-threaded executor,
+    // whose spawn and steal cost shows on the Switch profile. Off unless `WOWNX_FPS60`/`WOW_FPS60`
+    // is set. Outside the render-app branch: these schedules live on the main app.
+    if benilla_world::fps60::enabled() {
+        use bevy::ecs::schedule::ExecutorKind::SingleThreaded;
+        app.edit_schedule(First, |s| {
+            s.set_executor_kind(SingleThreaded);
+        });
+        app.edit_schedule(PreUpdate, |s| {
+            s.set_executor_kind(SingleThreaded);
+        });
+        app.edit_schedule(Last, |s| {
+            s.set_executor_kind(SingleThreaded);
+        });
+        app.edit_schedule(bevy::app::FixedMain, |s| {
+            s.set_executor_kind(SingleThreaded);
+        });
+        app.edit_schedule(bevy::app::RunFixedMainLoop, |s| {
+            s.set_executor_kind(SingleThreaded);
+        });
+        info!("fps60: First/PreUpdate/Last/FixedMain/RunFixedMainLoop -> single-threaded");
+    }
 
     // A crate on top of benilla adds its plugins here ([`run_with`]).
     if let Some(extend) = extend {

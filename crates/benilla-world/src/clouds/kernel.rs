@@ -12,6 +12,10 @@ pub const COLS: usize = 128;
 pub const SHIFT: u32 = 7;
 /// Rows regenerated per fire (`[cfg+0x14]`).
 pub const ROWS_PER_TICK: usize = 32;
+/// Rows per fire under the 60 fps option (`WOWNX_FPS60`/`WOW_FPS60`): a quarter of the work per
+/// frame, so the tile takes 1.6 s instead of 0.4 s to scroll one full cycle and the clouds turn
+/// four times slower; `rebuild` (zone change, surfacing) still fills the whole tile at once.
+pub const ROWS_PER_TICK_FPS60: usize = ROWS_PER_TICK / 4;
 /// Octaves (`[cfg+0x28]`).
 pub const OCTAVES: usize = 4;
 /// Regen countdown reset in seconds (`0x8115b4`): a 10 Hz cadence.
@@ -63,6 +67,9 @@ pub struct CloudKernel {
     phase: u16,
     /// Regen countdown (`[cfg+0xb0]`); starts expired so the first tick fires.
     countdown: f32,
+    /// The 60 fps option's thinner band: [`ROWS_PER_TICK_FPS60`] rows per fire instead of
+    /// [`ROWS_PER_TICK`]. Read once from `benilla_world::fps60::enabled()`.
+    throttle: bool,
     gradient: [f32; 256],
     fade: [f32; 256],
 }
@@ -97,6 +104,7 @@ impl Default for CloudKernel {
             scroll: 0,
             phase: 0,
             countdown: 0.0,
+            throttle: crate::fps60::enabled(),
             gradient: gradient_table(),
             fade: fade_table(),
         }
@@ -111,8 +119,18 @@ impl CloudKernel {
             return false;
         }
         self.countdown = REGEN_PERIOD;
-        self.regen(density, ROWS_PER_TICK, frame);
+        let rows = self.rows_per_tick();
+        self.regen(density, rows, frame);
         true
+    }
+
+    /// Rows one fire regenerates: the reference's 32, or the 60 fps option's 8.
+    fn rows_per_tick(&self) -> usize {
+        if self.throttle {
+            ROWS_PER_TICK_FPS60
+        } else {
+            ROWS_PER_TICK
+        }
     }
 
     /// Regenerates every row (`0x6cff90`), as the reference does on init, zone and LOD changes.
@@ -479,6 +497,38 @@ mod tests {
 
     /// Row 0's texels differ: its row slope reads the previous-row scratch, which a fresh rebuild
     /// and a scrolled band see differently, as in the reference.
+    /// The 60 fps option fires an eighth of the tile per band instead of the reference's quarter;
+    /// sixteen fires still cover the whole field and land on the same tile as a full rebuild.
+    #[test]
+    fn a_throttled_band_covers_the_field_in_sixteen_fires() {
+        let mut inc = CloudKernel {
+            throttle: true,
+            ..CloudKernel::default()
+        };
+        inc.rebuild(0.6, &frame()); // leaves phase 1, scroll 0
+        for _ in 0..COLS / ROWS_PER_TICK_FPS60 {
+            assert!(inc.tick(1.0, 0.6, &frame()));
+        }
+        assert_eq!(inc.scroll, 0);
+        let mut full = CloudKernel::default();
+        full.set_phase(1);
+        full.rebuild(0.6, &frame());
+        assert_eq!(inc.tile(), full.tile());
+        assert_eq!(inc.rgba()[COLS..], full.rgba()[COLS..]);
+        // One fire advances one throttled band, not a full reference band.
+        let mut one = CloudKernel {
+            throttle: true,
+            ..CloudKernel::default()
+        };
+        one.rebuild(0.6, &frame());
+        one.tick(1.0, 0.6, &frame());
+        assert_eq!(one.scroll, ROWS_PER_TICK_FPS60);
+        let mut unthrottled = CloudKernel::default();
+        unthrottled.rebuild(0.6, &frame());
+        unthrottled.tick(1.0, 0.6, &frame());
+        assert_eq!(unthrottled.scroll, ROWS_PER_TICK);
+    }
+
     #[test]
     fn incremental_bands_tile_the_full_field() {
         let mut inc = CloudKernel::default();

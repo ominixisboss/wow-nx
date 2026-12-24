@@ -13,7 +13,7 @@ use super::buffer::{
 use super::quads::{expand_quads, CamBasis, DrawFrame};
 use super::{
     accumulate_emission, emit_local, next_u32, rand01, rand_s11, ChildDraw, ChildEmitter,
-    EmitterFade, OwnerLoss, Particle, ParticleEmitter, ParticleTuning, MAX_PARTICLES,
+    EmitterFade, OwnerLoss, Particle, ParticleEmitter, ParticleTuning, FPS60_EMISSION, MAX_PARTICLES,
 };
 
 /// The emitter-constant inputs of one integrator step ([`integrate_particle`]).
@@ -444,7 +444,12 @@ pub(super) fn simulate_particles(
         && !gates.changed()
         && !interleave.surfaces_changed();
     let cam_pos = cam_tf.translation();
-    let density = tuning.density.clamp(0.25, 1.0);
+    let density = tuning.density.clamp(0.25, 1.0)
+        * if crate::fps60::enabled() {
+            FPS60_EMISSION
+        } else {
+            1.0
+        };
     let snap_filter = crate::collision::WorldCollision::body_filter();
     let (_, cam_rot, _) = cam_tf.to_scale_rotation_translation();
     let cam_right = cam_rot * Vec3::X;

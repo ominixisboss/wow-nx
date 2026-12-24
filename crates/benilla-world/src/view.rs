@@ -253,20 +253,37 @@ impl ViewDistance {
 }
 
 impl Default for ViewDistance {
-    /// `$WOW_FARCLIP` (yd, clamped to [`FARCLIP_RANGE`]) overrides the 350 default, read once at
-    /// startup, so a headless capture can reproduce a player's view distance.
+    /// `$WOW_FARCLIP` (yd, clamped to [`FARCLIP_RANGE`]) overrides the default, read once at
+    /// startup, so a headless capture can reproduce a player's view distance. With no env
+    /// override the default is 350, the reference's registered one, or 200 in the opt-in 60 fps
+    /// mode (`WOWNX_FPS60=1` / `WOW_FPS60=1`), which shrinks the streamed world and the draw
+    /// count ([`default_farclip`]).
     fn default() -> Self {
-        let farclip = std::env::var("WOW_FARCLIP")
+        let env = std::env::var("WOW_FARCLIP")
             .ok()
-            .and_then(|v| v.parse::<f32>().ok())
-            .map_or(350.0, |v| {
-                v.clamp(*FARCLIP_RANGE.start(), *FARCLIP_RANGE.end())
-            });
+            .and_then(|v| v.parse::<f32>().ok());
+        let sixty = crate::fps60::enabled();
+        if env.is_none() && sixty && FARCLIP_FPS60_LOG.get_or_init(|| true) == &true {
+            info!("fps60: farclip default 200 (WOW_FARCLIP overrides)");
+        }
         Self {
-            farclip,
+            farclip: default_farclip(env, sixty),
             nearclip: NEARCLIP_DEFAULT,
         }
     }
+}
+
+/// The [`ViewDistance`] far default: `env` wins, else 350 (the reference's registered value) or
+/// [`FPS60_FARCLIP`] with the 60 fps mode on.
+const FPS60_FARCLIP: f32 = 200.0;
+
+/// Logs the 60 fps farclip default once, however many times `ViewDistance::default()` runs.
+static FARCLIP_FPS60_LOG: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+
+fn default_farclip(env: Option<f32>, sixty: bool) -> f32 {
+    env.map_or(if sixty { FPS60_FARCLIP } else { 350.0 }, |v| {
+        v.clamp(*FARCLIP_RANGE.start(), *FARCLIP_RANGE.end())
+    })
 }
 
 /// Whether a world bounding sphere is inside the far-clip wall, the one CPU-side test of it: planar
@@ -417,6 +434,18 @@ pub(crate) fn plugin(app: &mut App) {
 mod tests {
     use super::*;
     use bevy::ecs::system::RunSystemOnce;
+
+    /// The far default is the reference's 350, or 200 in 60 fps mode; `$WOW_FARCLIP` wins and
+    /// clamps to the callback's range in either mode.
+    #[test]
+    fn the_far_default_is_350_or_200_in_60_fps_mode() {
+        assert_eq!(default_farclip(None, false), 350.0);
+        assert_eq!(default_farclip(None, true), FPS60_FARCLIP);
+        assert!(FARCLIP_RANGE.contains(&FPS60_FARCLIP));
+        assert_eq!(default_farclip(Some(400.0), true), 400.0);
+        assert_eq!(default_farclip(Some(50.0), true), 177.0);
+        assert_eq!(default_farclip(Some(1000.0), false), 777.0);
+    }
 
     /// `0x5c3cc0`'s relation: 90° over `√(a² + 1)`.
     #[test]
