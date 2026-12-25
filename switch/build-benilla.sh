@@ -14,7 +14,8 @@ T=/opt/devkitpro/tools/bin
 # A release (switch/release.sh) passes WOWNX_BUILD_NUMBER, which the self-updater compares with GitHub's latest.
 VERSION=${WOWNX_BUILD_NUMBER:+build $WOWNX_BUILD_NUMBER}
 $T/nacptool --create "wow-nx" "nx-mod" "${VERSION:-dev}" target/wow-nx.nacp
-$T/elf2nro target/aarch64-nintendo-switch-newlib/$PROFILE/benilla.elf target/wow-nx.nro --nacp=target/wow-nx.nacp
+# The homebrew menu icon: switch/icon.jpg, a 256x256 JPEG with a white background.
+$T/elf2nro target/aarch64-nintendo-switch-newlib/$PROFILE/benilla.elf target/wow-nx.nro --nacp=target/wow-nx.nacp --icon=switch/icon.jpg
 # Which build target/wow-nx.nro is, for switch/release.sh; none for a build without a number.
 printf '%s\n' "${WOWNX_BUILD_NUMBER:-0}" > target/wow-nx.build
 echo "target/wow-nx.nro"

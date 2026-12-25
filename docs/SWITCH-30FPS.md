@@ -315,10 +315,15 @@ with `WOWNX_FPS60=1` gives the real number.
 
 - **60 fps option, release `switch-ship` NRO with the test seam (2026-12-25 ~14:57 UTC).** Built at `086fd470` with
   `WOWNX_SHIP=1 CARGO_PROFILE_SWITCH_SHIP_LTO=thin CARGO_PROFILE_SWITCH_SHIP_CODEGEN_UNITS=4 sh switch/build-windows.sh
-  -j3` in 36m51s (`BUILD_EXIT=0`): `target/wow-nx.nro` is 89,579,576 bytes, SHA-256
+  -j3` in 36m51s (`BUILD_EXIT=0`): `target/wow-nx.nro` was 89,579,576 bytes, SHA-256
   `0e776580308988643b65b25df50f3c012b735d1a0e713832ecdad2c66c2ec1b3`, `target/wow-nx.build` = 0. **This is the file
   to copy to the Switch (`sdmc:/wow-nx/wow-nx.nro`)**; it has the 60 fps option, the test seam and the unit tests, and
-  the NRO contains the `WOWNX_FPS60` and `fps60:` strings. It is unnumbered (`WOWNX_BUILD_NUMBER=0`, `dev` in the
+  the NRO contains the `WOWNX_FPS60` and `fps60:` strings. The homebrew menu icon was added on 2026-12-25 without a
+  recompile: `switch/icon.jpg` (256×256 JPEG on white, made from `docs/images/app-icon.png`) is passed as
+  `--icon=switch/icon.jpg` to `elf2nro` in `switch/build-benilla.sh`, and the same `elf2nro` step was re-run on the
+  existing `switch-ship` ELF. The NRO is now 89,606,362 bytes (the icon adds 26,786 bytes), SHA-256
+  `5c16b2dec7b0d60673fe1d70cfc279c298da9344a82e083107a96ca281073bf4`; the icon bytes are inside it, the rest of the
+  file is unchanged. Not booted in the emulator or on the console after the icon was added. It is unnumbered (`WOWNX_BUILD_NUMBER=0`, `dev` in the
   NACP), so the on-console updater stays silent. Steps to run it on the Switch with the mode on: (1) copy
   `target/wow-nx.nro` to `sdmc:/wow-nx/wow-nx.nro`; (2) keep the 1.12.1 client's `Data` folder at
   `sdmc:/wow-nx/Data`; (3) in `sdmc:/wow-nx/benilla.env` add the line `WOWNX_FPS60=1` (also `WOWNX_FPS=1` for the
