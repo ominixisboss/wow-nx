@@ -299,9 +299,9 @@ with `WOWNX_FPS60=1` gives the real number.
 - **60 fps option, release `switch-ship` NRO (2026-12-24 ~10:22 UTC).** `WOWNX_SHIP=1
   CARGO_PROFILE_SWITCH_SHIP_LTO=thin CARGO_PROFILE_SWITCH_SHIP_CODEGEN_UNITS=4 sh switch/build-windows.sh -j3`
   built in 35m43s (`BUILD_EXIT=0`): `target/wow-nx.nro` is 89,608,248 bytes, SHA-256
-  `a334aa9b61a76799fb817b03d47706e5fc8d9cda0ae82427514a8c2f9f62e87d`, `target/wow-nx.build` = 0. **This is now the
-  file to copy to the Switch (`sdmc:/wow-nx/wow-nx.nro`)**; it has the 60 fps option (still off without
-  `WOWNX_FPS60=1`). Lichii runs with `WOWNX_FPS60=1` in `benilla.env`: 240 s run with all fourteen `fps60:` lines,
+  `a334aa9b61a76799fb817b03d47706e5fc8d9cda0ae82427514a8c2f9f62e87d`, `target/wow-nx.build` = 0. It has the
+  60 fps option (still off without `WOWNX_FPS60=1`); superseded by the release NRO `0e776580…` at the end of this
+  list. Lichii runs with `WOWNX_FPS60=1` in `benilla.env`: 240 s run with all fourteen `fps60:` lines,
   `net: in world as Kiaza (guid 871377)`, `loading screen: cleared (1521/1521 resident, 54.8s)`, in-world
   `present_frames` at 34.5–37.4 fps in the emulator (median ~36; the host varies between runs, so this is no speed
   claim), `samples.txt` written (222,099 bytes), in-world memory heap 760 MiB, deko3d 507 MiB (textures 233, buffers
@@ -312,6 +312,22 @@ with `WOWNX_FPS60=1` gives the real number.
   NRO `e8089b12…` (no 60 fps option) show a sky frame with rain and one blob shadow and no terrain or UI either. So
   the emulator frame carries no UI for any NRO here; the logs show the UI came up (`ui_script: in-game UI up in
   6124 ms`) and no UI error fired. Viewing the UI with the new 30 Hz walk still needs a PC run or the console.
+
+- **60 fps option, release `switch-ship` NRO with the test seam (2026-12-25 ~14:57 UTC).** Built at `086fd470` with
+  `WOWNX_SHIP=1 CARGO_PROFILE_SWITCH_SHIP_LTO=thin CARGO_PROFILE_SWITCH_SHIP_CODEGEN_UNITS=4 sh switch/build-windows.sh
+  -j3` in 36m51s (`BUILD_EXIT=0`): `target/wow-nx.nro` is 89,579,576 bytes, SHA-256
+  `0e776580308988643b65b25df50f3c012b735d1a0e713832ecdad2c66c2ec1b3`, `target/wow-nx.build` = 0. **This is the file
+  to copy to the Switch (`sdmc:/wow-nx/wow-nx.nro`)**; it has the 60 fps option, the test seam and the unit tests, and
+  the NRO contains the `WOWNX_FPS60` and `fps60:` strings. It is unnumbered (`WOWNX_BUILD_NUMBER=0`, `dev` in the
+  NACP), so the on-console updater stays silent. Steps to run it on the Switch with the mode on: (1) copy
+  `target/wow-nx.nro` to `sdmc:/wow-nx/wow-nx.nro`; (2) keep the 1.12.1 client's `Data` folder at
+  `sdmc:/wow-nx/Data`; (3) in `sdmc:/wow-nx/benilla.env` add the line `WOWNX_FPS60=1` (also `WOWNX_FPS=1` for the
+  overlay and `WOWNX_PROFILE=1` for `samples.txt`), next to the existing `WOW_HOST`, `WOW_USER` and `WOW_PASS`
+  lines; (4) start wow-nx from the homebrew menu; (5) open the world and read the fps overlay, then check
+  `sdmc:/wow-nx/benilla.txt` for the `fps60:` lines (fourteen in the earlier release run). To go back to normal,
+  remove the line or set `WOWNX_FPS60=0`. Record fps, frame ms and the `samples.txt` summary in this bullet. No
+  emulator run was made on this NRO yet (the `a334aa9b…` build ran in Lichii with the mode on, as the bullet above
+  records); the console run is the fps evidence.
 
 ## Rules for agents on this goal
 
