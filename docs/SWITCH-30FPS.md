@@ -323,7 +323,13 @@ with `WOWNX_FPS60=1` gives the real number.
   `--icon=switch/icon.jpg` to `elf2nro` in `switch/build-benilla.sh`, and the same `elf2nro` step was re-run on the
   existing `switch-ship` ELF. The NRO is now 89,606,362 bytes (the icon adds 26,786 bytes), SHA-256
   `5c16b2dec7b0d60673fe1d70cfc279c298da9344a82e083107a96ca281073bf4`; the icon bytes are inside it, the rest of the
-  file is unchanged. Not booted in the emulator or on the console after the icon was added. It is unnumbered (`WOWNX_BUILD_NUMBER=0`, `dev` in the
+  file is unchanged. Booted in Lichii on 2026-12-25 (200 s timeout, `WOWNX_FPS60=1` in the staged `benilla.env`, the
+  emulator copy's SHA-256 equals `target/wow-nx.nro`'s): all fourteen `fps60:` lines, `net: realm "Microbot Vanilla"`,
+  `net: in world as Kiaza (guid 871377)`, `loading screen: cleared (1521/1521 resident, 54.5s)`, no `panic.txt`,
+  0 `ERROR` lines, `samples.txt` written. The one `present_frames` report read 3.0 fps (334 ms a frame, 1783 pipelines
+  made in 31.5 s) and audio underrun warnings ran to the end, so the host was heavily loaded during that window; the
+  earlier release run on the same profile read 34–37 fps, and emulator fps is no console number. Not yet run on the
+  console after the icon was added. It is unnumbered (`WOWNX_BUILD_NUMBER=0`, `dev` in the
   NACP), so the on-console updater stays silent. Steps to run it on the Switch with the mode on: (1) copy
   `target/wow-nx.nro` to `sdmc:/wow-nx/wow-nx.nro`; (2) keep the 1.12.1 client's `Data` folder at
   `sdmc:/wow-nx/Data`; (3) in `sdmc:/wow-nx/benilla.env` add the line `WOWNX_FPS60=1` (also `WOWNX_FPS=1` for the
