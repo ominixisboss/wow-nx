@@ -38,18 +38,23 @@ fn splice_verify_enabled() -> bool {
     *ON.get_or_init(|| std::env::var_os("WOW_UI_SPLICE_VERIFY").is_some())
 }
 
+/// Logs the 60 fps option's UI cadence once.
+fn log_fps60_ui_walk() {
+    static ONCE: std::sync::OnceLock<()> = std::sync::OnceLock::new();
+    ONCE.get_or_init(|| {
+        info!("fps60: UI OnUpdate walk every 2nd frame (the skipped frame's time joins the next tick)");
+    });
+}
+
 /// The 60 fps option's UI cadence: with `WOWNX_FPS60=1` the `OnUpdate` walk and its kind updates
 /// run every 2nd frame, and the skipped frame's time joins the next tick, so `elapsed` and the
-/// `GetTime()` clock stay on real time. Off: every frame.
-fn ui_walk_strided() -> bool {
-    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| {
-        let on = benilla_world::fps60::enabled();
-        if on {
-            info!("fps60: UI OnUpdate walk every 2nd frame (the skipped frame's time joins the next tick)");
-        }
-        on
-    })
+/// `GetTime()` clock stay on real time. Off: every frame. In the mode, the odd frames (1, 3, 5 …)
+/// skip the walk, the fps60 frame counter's 2-frame stride.
+fn ui_walk_skips(sixty: bool, frame: u64) -> bool {
+    if sixty {
+        log_fps60_ui_walk();
+    }
+    sixty && frame % 2 == 1
 }
 
 /// `WOW_UI_PICK=<x>,<y>[,<r>]`: log every quad whose rect covers that point, or comes within `r`
@@ -586,7 +591,10 @@ pub(super) fn tick_script(
             if covered {
                 *walk_pending = 0.0;
                 script.tick_covered(dt);
-            } else if ui_walk_strided() && !benilla_world::fps60::due(2) {
+            } else if ui_walk_skips(
+                benilla_world::fps60::enabled(),
+                benilla_world::fps60::frame(),
+            ) {
                 // 60 fps mode, skipped frame: the clock and queued events still advance; the walk
                 // waits and this frame's time joins the next tick.
                 script.tick_covered(dt);
@@ -2600,6 +2608,27 @@ mod extract_gate_tests {
             0,
             "a moved raster environment forbids splicing"
         );
+    }
+}
+
+/// The 60 fps option's UI walk stride: every frame when off; every 2nd frame when on.
+#[cfg(test)]
+mod ui_walk_stride_tests {
+    use super::ui_walk_skips;
+
+    #[test]
+    fn the_ui_walk_skips_every_other_frame_only_in_the_60_fps_mode() {
+        assert!((0..8).all(|f| !ui_walk_skips(false, f)), "off: every frame walks");
+        let skipped: Vec<u64> = (0..8).filter(|&f| ui_walk_skips(true, f)).collect();
+        assert_eq!(skipped, vec![1, 3, 5, 7], "on: the odd frames skip the walk");
+        // The same answer through the fps60 switch seam.
+        let skips_frame_one = |sixty| {
+            benilla_world::fps60::forced(sixty, || {
+                ui_walk_skips(benilla_world::fps60::enabled(), 1)
+            })
+        };
+        assert!(skips_frame_one(true));
+        assert!(!skips_frame_one(false));
     }
 }
 

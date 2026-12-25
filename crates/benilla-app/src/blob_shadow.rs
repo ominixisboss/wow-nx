@@ -214,7 +214,12 @@ fn sync_shadows(
 /// The entry's gate (`0x6d7904`-`0x6d790a`): it draws only while `shadowLOD` is 1. The 60 fps
 /// option closes it regardless of the CVar, so no unit casts a shadow in that mode.
 fn shadow_lod_on(settings: Res<ShadowSettings>) -> bool {
-    settings.lod == 1 && !benilla_world::fps60::enabled()
+    shadow_lod_at(settings.lod, benilla_world::fps60::enabled())
+}
+
+/// The gate's rule: `shadowLOD` 1 and the 60 fps mode off.
+fn shadow_lod_at(lod: i32, sixty: bool) -> bool {
+    lod == 1 && !sixty
 }
 
 /// At any `shadowLOD` but 1 no unit casts a shadow: every record is emptied, and rebuilt from
@@ -595,6 +600,21 @@ mod tests {
         app.update();
         assert!(!app.world().get::<ShadowKey>(shadow).unwrap().shown);
         assert!(app.world().get::<ShadowVerts>(shadow).unwrap().0.is_empty());
+    }
+
+    /// The 60 fps option closes the gate whatever `shadowLOD` says; off, the CVar alone decides.
+    #[test]
+    fn fps60_mode_closes_the_shadow_gate() {
+        let at = |lod, sixty| {
+            shadow_lod_at(
+                lod,
+                benilla_world::fps60::forced(sixty, benilla_world::fps60::enabled),
+            )
+        };
+        assert!(!at(1, true), "mode on, shadowLOD 1: gate closed");
+        assert!(!at(0, true));
+        assert!(at(1, false), "mode off, shadowLOD 1: gate open");
+        assert!(!at(0, false));
     }
 
     /// The ±5 clamp is a pre-scale cap, not a floor.

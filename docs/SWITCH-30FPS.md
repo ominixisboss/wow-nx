@@ -278,6 +278,24 @@ with `WOWNX_FPS60=1` gives the real number.
   The release `switch-ship` NRO on disk (`e8089b12…` below) predates the 60 fps option, so it carries no mode: rebuild
   `switch-ship` (`WOWNX_SHIP=1 CARGO_PROFILE_SWITCH_SHIP_LTO=thin CARGO_PROFILE_SWITCH_SHIP_CODEGEN_UNITS=4
   sh switch/build-windows.sh -j3`) before the console run with `WOWNX_FPS60=1`.
+- **60 fps option, test seam and unit tests (2026-12-24 ~11:45 UTC).** `benilla_world::fps60::forced(on, f)` is
+  the test seam: it forces `enabled()` to `on` on the calling thread for the scope of `f`, restores the outer
+  value after (nested scopes too), and does not touch the env. `due_at` stays private. Each lever keeps its rule
+  in a plain function of the switch that the test calls: `WeatherState::density_gain` (weather rate 0),
+  `shadow_lod_at(lod, sixty)` (blob-shadow gate), `ui_walk_skips(sixty, frame)` (UI walk skips the odd frames)
+  and `session_values` (`gxMultisample` owned as 1 unless `WOW_MSAA`). Unit tests added:
+  `weather::tests::fps60_mode_zeroes_weather_density_gain`,
+  `blob_shadow::tests::fps60_mode_closes_the_shadow_gate`,
+  `ui_script::extract::ui_walk_stride_tests::the_ui_walk_skips_every_other_frame_only_in_the_60_fps_mode`,
+  `cvars::tests::fps60_mode_pins_gxmultisample_to_one_for_the_session`, and
+  `fps60::tests::forced_sets_the_switch_only_inside_its_scope`. PC:
+  `cargo test -p benilla-world --features bevy/bevy_gilrs --lib -- fps60` 4 passed, exit 0;
+  `cargo test -p benilla-app --lib -- fps60 ui_walk_stride` 3 passed, exit 0;
+  `cargo check -p benilla-app --lib` exit 0. The wall test passes (4 passed: 220 items, 110 leaks under the
+  ceiling 111, 110 published); it was red at HEAD because `fps60::enabled` and `fps60::due` were unpublished
+  leaks, and the three `fps60` items the app names (`enabled`, `due`, `frame`) are now published rows in
+  `world_api_wall.rs`. Mode off is unchanged; no Switch build or emulator run was made for this test-only change
+  (no `target_os = "horizon"` code, boot path or renderer touched).
 - **60 fps option, release `switch-ship` NRO (2026-12-24 ~10:22 UTC).** `WOWNX_SHIP=1
   CARGO_PROFILE_SWITCH_SHIP_LTO=thin CARGO_PROFILE_SWITCH_SHIP_CODEGEN_UNITS=4 sh switch/build-windows.sh -j3`
   built in 35m43s (`BUILD_EXIT=0`): `target/wow-nx.nro` is 89,608,248 bytes, SHA-256

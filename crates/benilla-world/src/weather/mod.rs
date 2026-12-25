@@ -420,6 +420,18 @@ mod tests {
         assert!((s.density_gain() - 1.0).abs() < 1e-6);
     }
 
+    /// The 60 fps option zeroes the spawn-rate gain whatever `weatherDensity` says, so rain,
+    /// snow and mist spawn nothing new while the mode is on; off, the table stands.
+    #[test]
+    fn fps60_mode_zeroes_weather_density_gain() {
+        let mut s = WeatherState::default();
+        for wd in 0u8..=3 {
+            s.weather_density = wd;
+            assert_eq!(crate::fps60::forced(true, || s.density_gain()), 0.0);
+            assert!(crate::fps60::forced(false, || s.density_gain()) > 0.0);
+        }
+    }
+
     #[test]
     fn type_change_cuts_same_type_drains() {
         let mut s = WeatherState::default();

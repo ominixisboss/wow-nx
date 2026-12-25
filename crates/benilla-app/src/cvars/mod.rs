@@ -2821,6 +2821,31 @@ mod tests {
         }
     }
 
+    /// The 60 fps option owns `gxMultisample` for the session as 1, whatever the saved value;
+    /// `WOW_MSAA` still takes the knob's samples and wins over the mode. Off, the session owns
+    /// no multisampling row.
+    #[test]
+    fn fps60_mode_pins_gxmultisample_to_one_for_the_session() {
+        let _env = CvarEnv::hold();
+        let mut world = World::new();
+        world.insert_resource(MsaaSetting { samples: 4 });
+        let msaa = |world: &World, sixty: bool| {
+            benilla_world::fps60::forced(sixty, || session_values(world))
+                .into_iter()
+                .find(|(name, _)| *name == "gxMultisample")
+                .map(|(_, value)| value)
+        };
+        assert_eq!(msaa(&world, true), Some(Some("1".to_string())));
+        assert_eq!(msaa(&world, false), None, "off: the session does not own it");
+        let _msaa = EnvGuard::set("WOW_MSAA", "1");
+        world.insert_resource(MsaaSetting { samples: 2 });
+        assert_eq!(
+            msaa(&world, true),
+            Some(Some("2".to_string())),
+            "WOW_MSAA wins over the mode"
+        );
+    }
+
     /// A [`cvar_app`] and the environment it was built under, which it keeps for as long as the
     /// test has it: its load reads the environment again.
     struct CvarApp {
